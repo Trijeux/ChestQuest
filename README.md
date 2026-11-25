@@ -37,7 +37,7 @@ Le site sera sur https://trijeux.github.io/ChestQuest/
 Le serveur utilise un **Durable Object**, qui garde l'état d'un salon. Contrairement au proxy de WishTvTime, on ne peut pas le coller dans l'éditeur du tableau de bord : il faut déployer le dossier `worker/` avec sa configuration (`wrangler.jsonc`). Le plus simple, sans rien installer :
 1. https://dash.cloudflare.com → **Workers & Pages → Create → Import a repository**.
 2. Connecte GitHub et choisis le dépôt **ChestQuest**.
-3. **Project name : `chestquest`**. Dans les réglages de build, mets **Root directory : `worker`**. Laisse la commande de déploiement par défaut (`npx wrangler deploy`).
+3. **Project name : `chestquest`**. Laisse **Build command** vide. **Deploy command : `cd worker && npx wrangler deploy`**. **Preview command : `cd worker && npx wrangler versions upload`**. (Déjà fait le 26/11/2026 : ça marche.)
 4. Deploy. L'adresse doit être `https://chestquest.anthonybarman2003.workers.dev`. Ouvre-la : elle doit afficher « ChestQuest — serveur de salons OK ».
 5. Si l'adresse est différente, corrige `js/config.js` (en `wss://…`), puis commit et push.
 
