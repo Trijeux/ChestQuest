@@ -1,0 +1,41 @@
+{
+  "format": "chestquest_generiques",
+  "version": 1,
+  "description": "Malus et aides valables pour tous les jeux (en plus de ceux de chaque liste).",
+  "malus": {
+    "1": [
+      "Malus générique niv.1 n°1",
+      "Malus générique niv.1 n°2"
+    ],
+    "2": [
+      "Malus générique niv.2 n°1",
+      "Malus générique niv.2 n°2"
+    ],
+    "3": [
+      "Malus générique niv.3 n°1",
+      "Malus générique niv.3 n°2"
+    ],
+    "4": [
+      "Malus générique niv.4 n°1",
+      "Malus générique niv.4 n°2"
+    ]
+  },
+  "aides": {
+    "1": [
+      "Aide générique niv.1 n°1",
+      "Aide générique niv.1 n°2"
+    ],
+    "2": [
+      "Aide générique niv.2 n°1",
+      "Aide générique niv.2 n°2"
+    ],
+    "3": [
+      "Aide générique niv.3 n°1",
+      "Aide générique niv.3 n°2"
+    ],
+    "4": [
+      "Aide générique niv.4 n°1",
+      "Aide générique niv.4 n°2"
+    ]
+  }
+}

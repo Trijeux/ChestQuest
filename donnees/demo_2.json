@@ -1,0 +1,439 @@
+{
+  "format": "chestquest_defis",
+  "version": 1,
+  "nom": "Démo ChestQuest 2",
+  "jeu": "Jeu test B",
+  "description": "Démo de test : défis fictifs. Ne pas modifier, faire une nouvelle liste.",
+  "defis": {
+    "0": [
+      {
+        "titre": "Test B niv.0 n°1",
+        "description": "Défi test 1 de niveau 0 (roi) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.0 n°1)",
+          "Règle test 2 (niv.0 n°1)"
+        ]
+      },
+      {
+        "titre": "Test B niv.0 n°2",
+        "description": "Défi test 2 de niveau 0 (roi) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.0 n°2)",
+          "Règle test 2 (niv.0 n°2)"
+        ]
+      },
+      {
+        "titre": "Test B niv.0 n°3",
+        "description": "Défi test 3 de niveau 0 (roi) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.0 n°3)",
+          "Règle test 2 (niv.0 n°3)"
+        ]
+      },
+      {
+        "titre": "Test B niv.0 n°4",
+        "description": "Défi test 4 de niveau 0 (roi) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.0 n°4)",
+          "Règle test 2 (niv.0 n°4)"
+        ]
+      },
+      {
+        "titre": "Test B niv.0 n°5",
+        "description": "Défi test 5 de niveau 0 (roi) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.0 n°5)",
+          "Règle test 2 (niv.0 n°5)"
+        ]
+      }
+    ],
+    "1": [
+      {
+        "titre": "Test B niv.1 n°1",
+        "description": "Défi test 1 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°1)",
+          "Règle test 2 (niv.1 n°1)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°2",
+        "description": "Défi test 2 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°2)",
+          "Règle test 2 (niv.1 n°2)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°3",
+        "description": "Défi test 3 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°3)",
+          "Règle test 2 (niv.1 n°3)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°4",
+        "description": "Défi test 4 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°4)",
+          "Règle test 2 (niv.1 n°4)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°5",
+        "description": "Défi test 5 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°5)",
+          "Règle test 2 (niv.1 n°5)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°6",
+        "description": "Défi test 6 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°6)",
+          "Règle test 2 (niv.1 n°6)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°7",
+        "description": "Défi test 7 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°7)",
+          "Règle test 2 (niv.1 n°7)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°8",
+        "description": "Défi test 8 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°8)",
+          "Règle test 2 (niv.1 n°8)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°9",
+        "description": "Défi test 9 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°9)",
+          "Règle test 2 (niv.1 n°9)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°10",
+        "description": "Défi test 10 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°10)",
+          "Règle test 2 (niv.1 n°10)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°11",
+        "description": "Défi test 11 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°11)",
+          "Règle test 2 (niv.1 n°11)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°12",
+        "description": "Défi test 12 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°12)",
+          "Règle test 2 (niv.1 n°12)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°13",
+        "description": "Défi test 13 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°13)",
+          "Règle test 2 (niv.1 n°13)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°14",
+        "description": "Défi test 14 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°14)",
+          "Règle test 2 (niv.1 n°14)"
+        ]
+      },
+      {
+        "titre": "Test B niv.1 n°15",
+        "description": "Défi test 15 de niveau 1 (pion) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.1 n°15)",
+          "Règle test 2 (niv.1 n°15)"
+        ]
+      }
+    ],
+    "2": [
+      {
+        "titre": "Test B niv.2 n°1",
+        "description": "Défi test 1 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°1)",
+          "Règle test 2 (niv.2 n°1)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°2",
+        "description": "Défi test 2 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°2)",
+          "Règle test 2 (niv.2 n°2)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°3",
+        "description": "Défi test 3 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°3)",
+          "Règle test 2 (niv.2 n°3)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°4",
+        "description": "Défi test 4 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°4)",
+          "Règle test 2 (niv.2 n°4)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°5",
+        "description": "Défi test 5 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°5)",
+          "Règle test 2 (niv.2 n°5)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°6",
+        "description": "Défi test 6 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°6)",
+          "Règle test 2 (niv.2 n°6)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°7",
+        "description": "Défi test 7 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°7)",
+          "Règle test 2 (niv.2 n°7)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°8",
+        "description": "Défi test 8 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°8)",
+          "Règle test 2 (niv.2 n°8)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°9",
+        "description": "Défi test 9 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°9)",
+          "Règle test 2 (niv.2 n°9)"
+        ]
+      },
+      {
+        "titre": "Test B niv.2 n°10",
+        "description": "Défi test 10 de niveau 2 (cavalier/fou) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.2 n°10)",
+          "Règle test 2 (niv.2 n°10)"
+        ]
+      }
+    ],
+    "3": [
+      {
+        "titre": "Test B niv.3 n°1",
+        "description": "Défi test 1 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°1)",
+          "Règle test 2 (niv.3 n°1)"
+        ]
+      },
+      {
+        "titre": "Test B niv.3 n°2",
+        "description": "Défi test 2 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°2)",
+          "Règle test 2 (niv.3 n°2)"
+        ]
+      },
+      {
+        "titre": "Test B niv.3 n°3",
+        "description": "Défi test 3 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°3)",
+          "Règle test 2 (niv.3 n°3)"
+        ]
+      },
+      {
+        "titre": "Test B niv.3 n°4",
+        "description": "Défi test 4 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°4)",
+          "Règle test 2 (niv.3 n°4)"
+        ]
+      },
+      {
+        "titre": "Test B niv.3 n°5",
+        "description": "Défi test 5 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°5)",
+          "Règle test 2 (niv.3 n°5)"
+        ]
+      },
+      {
+        "titre": "Test B niv.3 n°6",
+        "description": "Défi test 6 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°6)",
+          "Règle test 2 (niv.3 n°6)"
+        ]
+      },
+      {
+        "titre": "Test B niv.3 n°7",
+        "description": "Défi test 7 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°7)",
+          "Règle test 2 (niv.3 n°7)"
+        ]
+      },
+      {
+        "titre": "Test B niv.3 n°8",
+        "description": "Défi test 8 de niveau 3 (tour) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.3 n°8)",
+          "Règle test 2 (niv.3 n°8)"
+        ]
+      }
+    ],
+    "4": [
+      {
+        "titre": "Test B niv.4 n°1",
+        "description": "Défi test 1 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°1)",
+          "Règle test 2 (niv.4 n°1)"
+        ]
+      },
+      {
+        "titre": "Test B niv.4 n°2",
+        "description": "Défi test 2 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°2)",
+          "Règle test 2 (niv.4 n°2)"
+        ]
+      },
+      {
+        "titre": "Test B niv.4 n°3",
+        "description": "Défi test 3 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°3)",
+          "Règle test 2 (niv.4 n°3)"
+        ]
+      },
+      {
+        "titre": "Test B niv.4 n°4",
+        "description": "Défi test 4 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°4)",
+          "Règle test 2 (niv.4 n°4)"
+        ]
+      },
+      {
+        "titre": "Test B niv.4 n°5",
+        "description": "Défi test 5 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°5)",
+          "Règle test 2 (niv.4 n°5)"
+        ]
+      },
+      {
+        "titre": "Test B niv.4 n°6",
+        "description": "Défi test 6 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°6)",
+          "Règle test 2 (niv.4 n°6)"
+        ]
+      },
+      {
+        "titre": "Test B niv.4 n°7",
+        "description": "Défi test 7 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°7)",
+          "Règle test 2 (niv.4 n°7)"
+        ]
+      },
+      {
+        "titre": "Test B niv.4 n°8",
+        "description": "Défi test 8 de niveau 4 (dame) du jeu test B.",
+        "conditions": [
+          "Règle test 1 (niv.4 n°8)",
+          "Règle test 2 (niv.4 n°8)"
+        ]
+      }
+    ]
+  },
+  "malus": {
+    "1": [
+      "Malus test B niv.1 n°1",
+      "Malus test B niv.1 n°2",
+      "Malus test B niv.1 n°3",
+      "Malus test B niv.1 n°4"
+    ],
+    "2": [
+      "Malus test B niv.2 n°1",
+      "Malus test B niv.2 n°2",
+      "Malus test B niv.2 n°3",
+      "Malus test B niv.2 n°4"
+    ],
+    "3": [
+      "Malus test B niv.3 n°1",
+      "Malus test B niv.3 n°2",
+      "Malus test B niv.3 n°3",
+      "Malus test B niv.3 n°4"
+    ],
+    "4": [
+      "Malus test B niv.4 n°1",
+      "Malus test B niv.4 n°2",
+      "Malus test B niv.4 n°3",
+      "Malus test B niv.4 n°4"
+    ]
+  },
+  "aides": {
+    "1": [
+      "Aide test B niv.1 n°1",
+      "Aide test B niv.1 n°2",
+      "Aide test B niv.1 n°3",
+      "Aide test B niv.1 n°4"
+    ],
+    "2": [
+      "Aide test B niv.2 n°1",
+      "Aide test B niv.2 n°2",
+      "Aide test B niv.2 n°3",
+      "Aide test B niv.2 n°4"
+    ],
+    "3": [
+      "Aide test B niv.3 n°1",
+      "Aide test B niv.3 n°2",
+      "Aide test B niv.3 n°3",
+      "Aide test B niv.3 n°4"
+    ],
+    "4": [
+      "Aide test B niv.4 n°1",
+      "Aide test B niv.4 n°2",
+      "Aide test B niv.4 n°3",
+      "Aide test B niv.4 n°4"
+    ]
+  }
+}

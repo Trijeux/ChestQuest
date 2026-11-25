@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Tests du moteur ChestQuest</title></head>
+<body>
+<h1>Tests du moteur</h1>
+<pre id="sortie">en cours…</pre>
+<script type="module">
+import { Partie, Refus, TYPES, PROMOTIONS, autre, decrireMalus } from "../js/moteur.js";
+
+const sortie = [];
+const log = (t) => sortie.push(t);
+const ok = (cond, msg) => { if (!cond) throw new Error("ÉCHEC : " + msg); };
+const hasard = (t) => t[Math.floor(Math.random() * t.length)];
+
+const L = await (await fetch("../donnees/demo.json")).json();
+const L2 = await (await fetch("../donnees/demo_2.json")).json();
+const G = await (await fetch("../donnees/generiques.json")).json();
+
+try {
+  // ------------------------------------------------ parties aléatoires
+  function coupAleatoire(p, c) {
+    const J = p.j[c];
+    if (J.choix_gel !== null) { const [r, cc] = hasard(p.pieces(autre(c))); p.geler(c, r, cc); return; }
+    const vis = () => TYPES.filter((t) => p.defiVisible(c, t));
+    if (J.malus && !J.malus.cible && vis().length) p.appliquerMalus(c, hasard(vis()));
+    if (J.bonus && !J.bonus.cible && vis().length) p.utiliserBonus(c, hasard(vis()));
+    if (J.a_jouer.length) {
+      const src = p.pieces(c).filter(([r, cc]) => p.coupsJouables(c, r, cc).length);
+      ok(src.length, "a_jouer sans coup possible");
+      const s = hasard(src);
+      p.deplacer(c, s, hasard(p.coupsJouables(c, ...s)), hasard(PROMOTIONS));
+      return;
+    }
+    const ts = vis();
+    ok(ts.length, "aucun défi visible");
+    const t = hasard(ts);
+    if (Math.random() < 0.1) p.abandonner(c, t); else p.valider(c, t);
+  }
+  const fins = { b: 0, n: 0, aucun: 0 };
+  for (let n = 0; n < 300; n++) {
+    const p = new Partie({ b: L, n: n % 2 ? L2 : L }, n % 3 !== 1, n % 3 !== 0, G);
+    for (let k = 0; k < 3000 && !p.gagnant; k++) {
+      coupAleatoire(p, hasard(["b", "n"]));
+      for (const c of ["b", "n"]) {
+        const J = p.j[c];
+        for (const s of ["malus", "bonus"]) if (J[s]?.cible) ok(J.defis[J[s].cible], `${s} posé sur un défi absent`);
+        if (J.gel) { const q = p.plateau[J.gel[0]][J.gel[1]]; ok(q && q.c === c, "gel sur une mauvaise pièce"); }
+      }
+    }
+    fins[p.gagnant || "aucun"]++;
+    if (n === 0) {
+      const q = Partie.depuisDict(JSON.parse(JSON.stringify(p.versDict())));
+      ok(JSON.stringify(q.versDict()) === JSON.stringify(p.versDict()), "sauvegarde / chargement");
+    }
+  }
+  ok(fins.aucun === 0, "partie sans fin");
+  log(`300 parties aléatoires : ${JSON.stringify(fins)}`);
+
+  // ------------------------------------------------ règles précises
+  const vide = (malus = true, bonus = true) => { const p = new Partie({ b: L, n: L }, malus, bonus, G); p.plateau = p.plateau.map((l) => l.map(() => null)); return p; };
+  const mettre = (p, r, c, coul, t, bouge = false) => { p.plateau[r][c] = { c: coul, t, bouge }; };
+
+  let p = new Partie({ b: L, n: L }, true, false, G);
+  ok(JSON.stringify(TYPES.filter((t) => p.defiVisible("b", t))) === '["cavalier","pion"]', "défis au départ");
+  p.valider("b", "pion");
+  ok(p.coupsJouables("b", 6, 0).length && p.coupsJouables("b", 6, 7).length && !p.coupsJouables("b", 7, 1).length, "défi pion = tous les pions");
+  p.deplacer("b", [6, 4], [4, 4]);
+  ok(p.defiVisible("b", "dame") && p.defiVisible("b", "roi"), "dame et roi débloqués");
+
+  p = vide(); mettre(p, 7, 4, "b", "roi"); mettre(p, 7, 7, "b", "tour"); mettre(p, 7, 0, "b", "tour"); mettre(p, 0, 4, "n", "roi"); p.completer();
+  p.valider("b", "roi"); p.deplacer("b", [7, 4], [7, 6]);
+  ok(p.plateau[7][5].t === "tour" && p.plateau[7][6].t === "roi", "roque");
+
+  p = vide(); mettre(p, 1, 0, "b", "pion", true); mettre(p, 7, 4, "b", "roi"); mettre(p, 0, 7, "n", "roi"); p.completer();
+  p.valider("b", "pion"); p.deplacer("b", [1, 0], [0, 0], "cavalier");
+  ok(p.plateau[0][0].t === "cavalier" && p.defiVisible("b", "cavalier"), "promotion");
+
+  p = vide(); mettre(p, 7, 0, "b", "tour"); mettre(p, 7, 7, "n", "roi"); mettre(p, 0, 4, "b", "roi"); p.completer();
+  p._bonusCapture("b", "gratuit", 1);
+  ok(!p.coupsJouables("b", 7, 0).some(([r, c]) => r === 7 && c === 7), "gratuit ne mange pas le roi");
+
+  p = new Partie({ b: L, n: L }, true, false, G);
+  p._malusCapture("b", "n", "contrainte", 2);
+  try { p.valider("b", "pion"); ok(false, "malus obligatoire"); } catch (e) { ok(e instanceof Refus, "refus attendu"); }
+  p._malusCapture("b", "n", "contrainte", 1); ok(p.j.b.malus.rang === 2, "malus plus faible jeté");
+  p._malusCapture("b", "n", "plus_dur", 1); ok(p.j.b.malus.durcir === 1 && !p.j.b.malus.contraintes.length, "plus dur remplace");
+  p.appliquerMalus("b", "pion"); ok(p.j.b.defis.pion.niveau === 2, "pion durci");
+  p.abandonner("b", "pion");
+  ok(p.j.b.malus.cible === "pion" && p.j.b.defis.pion.niveau === 1 + p.j.b.malus.durcir, "malus gardé à l'abandon");
+  log("malus après abandon : " + decrireMalus(p.j.b.malus));
+
+  p = new Partie({ b: L, n: L }, true, false, G);
+  p.j.b.malus = { contraintes: [], durcir: 1, rang: 5, cible: null };
+  p.valider; p.j.b.malus.cible = null;
+  p.j.b.malus = null; p.valider("b", "pion"); p.deplacer("b", [6, 4], [4, 4]);
+  p.j.b.malus = { contraintes: [], durcir: 1, rang: 5, cible: null }; p.appliquerMalus("b", "dame");
+  ok(p.j.b.defis.dame.tag === "double" && p.j.b.defis.dame.items.length === 2, "double défi dame");
+
+  p = new Partie({ b: L, n: L }, true, false, G);
+  p.j.b.choix_gel = 2; p.geler("b", 0, 1);
+  p._malusCapture("n", "b", "contrainte", 4); ok(p.j.n.malus === null, "gel bloque les malus de prise");
+  p.abandonner("n", "pion"); ok(p.j.n.malus && p.j.n.gel, "abandon se cumule malgré le gel");
+
+  const compte = { c: 0, d: 0 };
+  for (let i = 0; i < 2000; i++) {
+    const q = new Partie({ b: L, n: L }, true, false, G);
+    q.j.b.choix_gel = 4; q.geler("b", 0, 1);
+    const vrai = q.mobile.bind(q);
+    q.mobile = (c, ...a) => c !== "n" && vrai(c, ...a);
+    q.completer();
+    ok(q.j.n.gel === null && q.j.n.malus, "gel converti");
+    compte[q.j.n.malus.contraintes.length ? "c" : "d"]++;
+  }
+  log(`gel converti (dame) contrainte/plus dur : ${compte.c}/${compte.d} (attendu ~1143/857)`);
+
+  p = new Partie({ b: L, n: L }, true, true, G);
+  p._malusCapture("b", "n", "plus_dur", 1); p.appliquerMalus("b", "pion");
+  p._bonusCapture("b", "plus_facile", 1); p.utiliserBonus("b", "pion");
+  ok(p.j.b.defis.pion.niveau === 1, "durci + facile se compensent");
+
+  log("TOUS LES TESTS OK");
+} catch (e) {
+  log(String(e.stack || e));
+}
+document.getElementById("sortie").textContent = sortie.join("\n");
+</script>
+</body>
+</html>

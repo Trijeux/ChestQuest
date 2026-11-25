@@ -1,0 +1,11 @@
+{
+  // Serveur de salons ChestQuest (Cloudflare Workers, plan gratuit).
+  "name": "chestquest",
+  "main": "src/index.js",
+  "compatibility_date": "2025-11-01",
+  "durable_objects": {
+    "bindings": [{ "name": "SALONS", "class_name": "Salon" }]
+  },
+  // Le plan gratuit n'accepte que les Durable Objects SQLite.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salon"] }]
+}

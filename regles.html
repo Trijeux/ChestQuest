@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChestQuest — règles</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♚</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <a href="index.html" class="logo">♚&#xFE0E; ChestQuest</a>
+    <nav>
+      <a href="index.html">Jouer</a>
+      <a href="editeur.html">Éditeur de défis</a>
+      <a href="regles.html">Règles</a>
+    </nav>
+  </header>
+  <main class="regles">
+    <h1>Règles de ChestQuest</h1>
+    <p>Une partie d'échecs à deux, mais <b>en temps réel</b> : il n'y a pas de tour. Pour déplacer une pièce, il faut réussir
+      un <b>défi gaming</b> lié à cette pièce. Plus tu réussis vite tes défis, plus tu joues.</p>
+
+    <h2>But du jeu</h2>
+    <p>Il n'y a ni échec ni échec et mat : le roi peut aller sur une case attaquée. <b>On gagne en mangeant le roi adverse.</b></p>
+
+    <h2>Les défis</h2>
+    <ul>
+      <li>Chaque <b>type de pièce</b> a son défi (tous les pions partagent le défi « Pion »).</li>
+      <li>Un type de pièce n'a de défi que si une de ses pièces peut bouger.</li>
+      <li>Tu fais le défi que tu veux (rien n'est présélectionné, comme au bingo). Une fois réussi, tu cliques une pièce de ce type, puis sa case. Le coup doit être joué tout de suite.</li>
+      <li>Quand une pièce a bougé, son type tire un nouveau défi.</li>
+      <li>Si la pièce n'a plus de coup possible ou se fait manger avant que tu la bouges : pas de chance, le défi est perdu.</li>
+      <li>Validation <b>sur l'honneur</b>. Pas de chrono ni de limite d'essais. Défis courts : 30 min maximum.</li>
+      <li>Tu ne vois pas les défis de ton adversaire.</li>
+      <li>Si les deux joueurs visent la même case, le premier clic gagne.</li>
+    </ul>
+    <table>
+      <tr><th>Pièce</th><th>Niveau du défi</th></tr>
+      <tr><td>Roi</td><td>0 (très simple)</td></tr>
+      <tr><td>Pion</td><td>1</td></tr>
+      <tr><td>Cavalier, Fou</td><td>2</td></tr>
+      <tr><td>Tour</td><td>3</td></tr>
+      <tr><td>Dame</td><td>4 (le plus dur)</td></tr>
+    </table>
+    <p>Un défi ne revient qu'une fois tous les défis de son niveau tirés.</p>
+
+    <h2>Déplacements</h2>
+    <ul>
+      <li>Les règles de déplacement des échecs.</li>
+      <li><b>Roque</b> : avec le défi du roi (le roi lance le mouvement).</li>
+      <li><b>Pas de prise en passant.</b></li>
+      <li><b>Promotion</b> : au choix. La nouvelle pièce prend le défi de son type (une dame passe au niveau 4).</li>
+    </ul>
+
+    <h2>Abandonner un défi</h2>
+    <p>Possible à tout moment : un nouveau défi est tiré tout de suite, et tu reçois un malus (50 % contrainte en jeu,
+      50 % défi plus dur). Le malus ou le bonus qui était posé sur le défi reste sur le nouveau. Les malus d'abandon se
+      cumulent : une contrainte s'ajoute aux autres, un « plus dur » monte encore d'un niveau.</p>
+
+    <h2>Mode malus (option)</h2>
+    <p>Quand tu manges une pièce, ton adversaire reçoit un malus. Plus la pièce mangée est forte, plus le malus est dur.</p>
+    <table>
+      <tr><th>Malus</th><th>Pièce mangée</th><th>Dame mangée</th></tr>
+      <tr><td>Contrainte en jeu sur son prochain défi</td><td>70 %</td><td>40 %</td></tr>
+      <tr><td>Gel : tu choisis une de ses pièces, qui ne peut plus bouger</td><td>15 %</td><td>30 %</td></tr>
+      <tr><td>Défi plus dur : niveau au-dessus (au-dessus de la dame : double défi niv. 2-3)</td><td>15 %</td><td>30 %</td></tr>
+    </table>
+    <ul>
+      <li>Le malus est <b>obligatoire</b> : il faut le poser sur le défi que tu vas faire avant de pouvoir en valider un.</li>
+      <li><b>Un seul malus à la fois</b> : on garde le plus dur. Le gel compte comme un malus : tant qu'une pièce est gelée, les malus de prise sont jetés (sauf ceux d'abandon).</li>
+      <li>Une pièce gelée se dégèle quand son joueur bouge une autre pièce. Si c'était la seule pièce qui pouvait bouger, elle se dégèle et le gel devient un autre malus.</li>
+    </ul>
+
+    <h2>Mode bonus (option)</h2>
+    <p>L'inverse du malus : quand tu manges une pièce, <b>tu</b> gagnes un bonus, avec les mêmes chances.</p>
+    <ul>
+      <li><b>Aide en jeu</b> sur ton prochain défi.</li>
+      <li><b>Mouvement gratuit</b> : bouge n'importe quelle pièce sans défi, tout de suite. Interdit de manger le roi avec.</li>
+      <li><b>Défi plus facile</b> : niveau en dessous (pion → niveau 0). Posé sur le roi : mouvement gratuit du roi.</li>
+      <li>Le bonus s'utilise tout de suite, comme le malus. Un seul à la fois : on garde le meilleur.</li>
+    </ul>
+    <p>Les modes malus et bonus peuvent être activés ensemble ou séparément.</p>
+
+    <h2>Jouer en ligne</h2>
+    <ul>
+      <li>L'hôte crée un salon et donne le <b>code</b> à son adversaire.</li>
+      <li>Jeu commun (une seule liste de défis) ou un jeu chacun : chaque joueur choisit sa liste.</li>
+      <li>Les listes se créent dans l'<a href="editeur.html">éditeur de défis</a>, puis se chargent au lancement.</li>
+      <li>Une partie peut être <b>exportée</b> à tout moment, puis reprise (la sauvegarde contient les listes de défis).</li>
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test de l'écran de jeu</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="racine"></div>
+<pre id="sortie" style="position:fixed;bottom:0;left:0;background:#000;color:#0f0;margin:0;z-index:99"></pre>
+<script type="module">
+// Partie locale scriptée : clics simulés sur le plateau et les boutons.
+import { Partie, ACTIONS } from "../js/moteur.js";
+import { VueJeu } from "../js/jeu.js";
+
+const sortie = [];
+const ok = (c, m) => { if (!c) throw new Error("ÉCHEC : " + m); };
+const L = await (await fetch("../donnees/demo.json")).json();
+const G = await (await fetch("../donnees/generiques.json")).json();
+const p = new Partie({ b: L, n: L }, true, true, G);
+const params = new URLSearchParams(location.search);
+const mode = params.get("mode") || "local";
+const vue = new VueJeu(document.getElementById("racine"), {
+  mode, maCouleur: params.get("couleur") || "b",
+  agir: (nom, args) => { try { ACTIONS[nom](p, ...args); } catch (e) { sortie.push("refus : " + e.message); } vue.maj(p); },
+  exporter() {}, quitter() {}, toast: () => {},
+});
+vue.maj(p);
+const caseEl = (r, c) => document.querySelector(`.case[data-r="${r}"][data-c="${c}"]`);
+const clic = (r, c) => caseEl(r, c).click();
+const bouton = (panneau, texte) => [...document.querySelectorAll(".panneau")][panneau].querySelectorAll("button")
+  .values().find((b) => b.textContent.includes(texte));
+try {
+  if (mode === "local") {
+    // Blancs : défi pion via le bouton, puis e2-e4 par clics
+    [...document.querySelectorAll(".panneau")[0].querySelectorAll(".carte")].find((c) => c.textContent.includes("Pion"))
+      .querySelector("button.ok").click();
+    ok(document.querySelectorAll(".case.jouable").length === 8, "8 pions jouables");
+    clic(6, 4); ok(caseEl(6, 4).classList.contains("choisie"), "sélection");
+    ok(caseEl(4, 4).querySelector(".cible"), "cible e4");
+    clic(4, 4); ok(p.plateau[4][4]?.t === "pion", "e4 joué");
+    // Noirs : d7-d5, puis les blancs mangent d5
+    p.valider("n", "pion"); vue.maj(p); clic(1, 3); clic(3, 3);
+    p.valider("b", "pion"); vue.maj(p); clic(4, 4); clic(3, 3);
+    ok(p.j.b.captures.length === 1, "prise");
+    // abandon d'un défi
+    p.abandonner("b", "dame"); vue.maj(p);
+    sortie.push("malus blancs : " + JSON.stringify(p.j.b.malus));
+  }
+  sortie.push("OK");
+} catch (e) { sortie.push(String(e.stack || e)); }
+document.getElementById("sortie").textContent = sortie.join("\n");
+</script>
+</body>
+</html>

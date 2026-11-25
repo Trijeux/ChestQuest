@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Test du mode en ligne (mode test, sans serveur)</title>
+<style>body{margin:0;background:#000;color:#0f0;font:12px monospace} iframe{width:1480px;height:900px;border:0;display:block}</style>
+</head>
+<body>
+<pre id="sortie">en cours…</pre>
+<iframe id="A"></iframe>
+<iframe id="B"></iframe>
+<script type="module">
+// Hôte (A) et invité (B) dans deux iframes, reliés par le mode test (?test=1).
+const sortie = [];
+const log = (t) => { sortie.push(t); document.getElementById("sortie").textContent = sortie.join("\n"); };
+const ok = (c, m) => { if (!c) throw new Error("ÉCHEC : " + m); };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const A = document.getElementById("A"), B = document.getElementById("B");
+const doc = (f) => f.contentDocument;
+async function attendre(f, test, quoi, ms = 5000) {
+  for (let t = 0; t < ms; t += 50) { try { const r = test(doc(f)); if (r) return r; } catch { /* page en chargement */ } await pause(50); }
+  throw new Error("ÉCHEC : attente de " + quoi);
+}
+const bouton = (f, texte) => [...doc(f).querySelectorAll("button")].find((b) => b.textContent.includes(texte));
+const charger = (f, url) => new Promise((r) => { f.onload = r; f.src = url; });
+const pieceEn = (f, r, c) => doc(f).querySelector(`.case[data-r="${r}"][data-c="${c}"] .piece`)?.className || "";
+const valider = (f, type) => [...doc(f).querySelectorAll(".panneau")[0].querySelectorAll(".carte")]
+  .find((c) => c.querySelector(".type").textContent.includes(type)).querySelector("button.ok").click();
+const clicCase = (f, r, c) => doc(f).querySelector(`.case[data-r="${r}"][data-c="${c}"]`).click();
+
+try {
+  localStorage.clear();
+  // ---------------- 1. jeu commun
+  await charger(A, "../index.html?test=1");
+  (await attendre(A, () => bouton(A, "Créer"), "accueil")).click();
+  (await attendre(A, () => bouton(A, "Créer le salon"), "config")).click();
+  const code = (await attendre(A, (d) => d.querySelector(".grand-code"), "code")).textContent;
+  log("salon créé : " + code);
+  ok(bouton(A, "Lancer la partie").disabled, "lancer désactivé sans adversaire");
+  await charger(B, `../index.html?test=1&salon=${code}`);
+  await attendre(B, (d) => d.body.textContent.includes("Tu joues les Noirs"), "infos salon chez l'invité");
+  await attendre(A, () => !bouton(A, "Lancer la partie").disabled, "lancer activé");
+  log("invité connecté, jeu commun");
+  bouton(A, "Lancer la partie").click();
+  await attendre(A, (d) => d.querySelector(".plateau"), "plateau hôte");
+  await attendre(B, (d) => d.querySelector(".plateau"), "plateau invité");
+  ok(doc(B).body.textContent.includes("Les défis de l'adversaire sont cachés"), "défis adverses cachés");
+  // les Noirs (invité) jouent d7-d5
+  valider(B, "Pion");
+  await attendre(B, (d) => d.querySelectorAll(".case.jouable").length === 8, "pions noirs jouables");
+  clicCase(B, 1, 3); clicCase(B, 3, 3);
+  await attendre(A, () => pieceEn(A, 3, 3).includes("noire"), "coup de l'invité vu par l'hôte");
+  log("coup de l'invité joué et vu par l'hôte");
+  // les Blancs (hôte) jouent e2-e4 puis mangent d5
+  valider(A, "Pion"); clicCase(A, 6, 4); clicCase(A, 4, 4);
+  await attendre(A, () => pieceEn(A, 4, 4).includes("blanche"), "e4 joué");
+  await attendre(B, () => pieceEn(B, 4, 4).includes("blanche"), "coup de l'hôte vu par l'invité");
+  valider(A, "Pion"); clicCase(A, 4, 4); clicCase(A, 3, 3);
+  await attendre(B, () => pieceEn(B, 3, 3).includes("blanche"), "prise vue par l'invité");
+  log("coups de l'hôte vus par l'invité");
+  // l'invité ne peut pas jouer une pièce blanche
+  ok(!doc(B).querySelector('.case[data-r="7"][data-c="1"]').classList.contains("jouable"), "pas de pièce adverse jouable");
+
+  // ---------------- 2. l'hôte recharge la page et reprend
+  localStorage.setItem("chestquest_session", JSON.stringify({ code, role: "hote", date: Date.now() }));
+  await charger(A, "../index.html");
+  (await attendre(A, () => bouton(A, "Reprendre"), "bouton reprendre")).click();
+  await attendre(A, () => pieceEn(A, 3, 3).includes("blanche"), "partie reprise par l'hôte");
+  await attendre(A, (d) => d.querySelector(".connexion").textContent.includes("Adversaire connecté"), "adversaire vu après reprise");
+  valider(B, "Cavalier");
+  await attendre(B, (d) => d.querySelector('.case[data-r="0"][data-c="6"]').classList.contains("jouable"), "cavalier jouable");
+  clicCase(B, 0, 6); clicCase(B, 2, 5);
+  await attendre(A, () => pieceEn(A, 2, 5).includes("noire"), "coup de l'invité après reprise");
+  log("reprise de l'hôte OK");
+
+  // ---------------- 3. un jeu chacun : l'invité envoie sa liste
+  localStorage.clear();
+  await charger(B, "about:blank");
+  await charger(A, "../index.html?test=1");
+  (await attendre(A, () => bouton(A, "Créer"), "accueil 2")).click();
+  await attendre(A, () => bouton(A, "Créer le salon"), "config 2");
+  const commun = doc(A).querySelector('input[type="checkbox"]');
+  commun.click();
+  doc(A).querySelector("select:last-of-type");
+  const couleur = [...doc(A).querySelectorAll("select")].pop();
+  couleur.value = "n";
+  bouton(A, "Créer le salon").click();
+  const code2 = (await attendre(A, (d) => d.querySelector(".grand-code"), "code 2")).textContent;
+  await charger(B, `../index.html?test=1&salon=${code2}`);
+  await attendre(B, () => bouton(B, "Envoyer ma liste"), "choix de liste chez l'invité");
+  ok(bouton(A, "Lancer la partie").disabled, "lancer désactivé sans liste invité");
+  const sel = doc(B).querySelector("fieldset select");
+  sel.value = "demo_2.json"; sel.dispatchEvent(new Event("change"));
+  await pause(300);
+  bouton(B, "Envoyer ma liste").click();
+  await attendre(A, () => !bouton(A, "Lancer la partie").disabled, "liste invité reçue");
+  bouton(A, "Lancer la partie").click();
+  await attendre(B, (d) => d.querySelector(".plateau"), "plateau invité 2");
+  ok(doc(B).querySelector(".panneau .jeu-nom").textContent.includes("Jeu test B"), "l'invité joue sur sa liste");
+  ok(doc(A).querySelector(".panneau .jeu-nom").textContent.includes("Jeu test A"), "l'hôte joue sur sa liste");
+  ok(doc(A).querySelector(".panneau h2").textContent.includes("Noirs"), "hôte en noirs");
+  log("un jeu chacun OK (hôte Noirs / Jeu A, invité Blancs / Jeu B)");
+  log("TOUS LES TESTS EN LIGNE OK");
+} catch (e) {
+  log(String(e.stack || e));
+}
+</script>
+</body>
+</html>
