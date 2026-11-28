@@ -207,6 +207,14 @@ export class VueJeu {
       el("h2", {}, `${coul === "b" ? "♔" : "♚"}${TEXTE} ${COULEURS[coul]}`, nom && el("span", { class: "gris petit" }, ` — ${nom}`)),
       el("div", { class: "jeu-nom" }, `Jeu : ${J.liste?.jeu || "?"}`),
     ];
+    const reglages = J.liste?.mise_en_place || [];
+    if (reglages.length) {
+      // Réglages du jeu (paramètres du monde, mods, début de partie) : publics, visibles des deux joueurs.
+      parts.push(el("details", { class: "mise-en-place", open: this.ouvertMEP?.[coul] ?? true,
+        ontoggle: (e) => { (this.ouvertMEP ??= {})[coul] = e.target.open; } },
+        el("summary", {}, "Mise en place du jeu"),
+        el("ul", {}, reglages.map((r) => el("li", {}, r)))));
+    }
     if (J.choix_gel !== null && complet) {
       parts.push(el("div", { class: "alerte bleu" }, "❄ Tu as mangé une pièce : clique une pièce ADVERSE sur le plateau pour la geler."));
     }

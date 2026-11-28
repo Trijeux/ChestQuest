@@ -1,41 +1,65 @@
 {
   "format": "chestquest_generiques",
   "version": 1,
-  "description": "Malus et aides valables pour tous les jeux (en plus de ceux de chaque liste).",
+  "description": "Malus et aides valables pour TOUS les jeux (en plus de ceux de chaque liste). Ce sont des règles sur le défi lui-même (quantités, mort, carte, pause...), jamais une mécanique propre à un jeu. Chaque joueur tire dans SA liste + celle-ci.",
   "malus": {
     "1": [
-      "Malus générique niv.1 n°1",
-      "Malus générique niv.1 n°2"
+      "Les quantités du défi augmentent de 20 % (arrondi au-dessus).",
+      "Interdit d'ouvrir la carte pendant ce défi.",
+      "Interdit de manger pendant ce défi.",
+      "Interdit de mettre le jeu en pause ou d'ouvrir le menu principal pendant ce défi.",
+      "Avant de commencer, range dans un coffre tout ton inventaire sauf l'équipement porté et les outils."
     ],
     "2": [
-      "Malus générique niv.2 n°1",
-      "Malus générique niv.2 n°2"
+      "Les quantités du défi augmentent de 30 % (arrondi au-dessus).",
+      "Interdit de rentrer à ta base pendant ce défi.",
+      "Chaque mort pendant ce défi ajoute 20 % aux quantités demandées.",
+      "Interdit de crafter un objet qui ne sert pas directement à ce défi.",
+      "Pendant ce défi, aucun autre défi ne peut avancer : ce que tu fais ne compte que pour lui."
     ],
     "3": [
-      "Malus générique niv.3 n°1",
-      "Malus générique niv.3 n°2"
+      "Les quantités du défi augmentent de 40 % (arrondi au-dessus).",
+      "Si tu meurs pendant ce défi, son compteur repart à zéro.",
+      "Seule ton arme la plus faible est autorisée pendant ce défi.",
+      "Aucun soin pendant ce défi (ni objet, ni nourriture, ni aide extérieure).",
+      "Interdit d'ouvrir la carte et de rentrer à ta base pendant ce défi."
     ],
     "4": [
-      "Malus générique niv.4 n°1",
-      "Malus générique niv.4 n°2"
+      "Les quantités du défi augmentent de 50 % (arrondi au-dessus).",
+      "Si tu meurs pendant ce défi, tu le recommences à zéro, et aucun soin.",
+      "Aucune armure et aucun soin pendant ce défi.",
+      "Interdit de crafter des armes ou des armures pendant ce défi (sauf si le défi le demande).",
+      "Les quantités augmentent de 30 % et la carte est interdite pendant ce défi."
     ]
   },
   "aides": {
     "1": [
-      "Aide générique niv.1 n°1",
-      "Aide générique niv.1 n°2"
+      "Les quantités du défi baissent de 20 % (arrondi en dessous).",
+      "Tu peux ouvrir la carte une fois, même si le défi l'interdit.",
+      "Une mort pendant ce défi n'a aucune conséquence sur son compteur.",
+      "Avant le défi, récupère dans tes coffres tout ce que tu veux.",
+      "Tu peux remplacer une condition du défi par « pas de soin »."
     ],
     "2": [
-      "Aide générique niv.2 n°1",
-      "Aide générique niv.2 n°2"
+      "Les quantités du défi baissent de 30 % (arrondi en dessous).",
+      "Tu peux ignorer une condition du défi (au choix).",
+      "Tu peux utiliser le wiki une fois pendant ce défi.",
+      "Un dégât reçu ne remet pas le compteur à zéro pendant ce défi.",
+      "Ce que tu as fait dans les 2 minutes avant l'affichage du défi compte aussi."
     ],
     "3": [
-      "Aide générique niv.3 n°1",
-      "Aide générique niv.3 n°2"
+      "Les quantités du défi baissent de 40 % (arrondi en dessous).",
+      "Ignore une condition au choix, et les quantités baissent de 20 %.",
+      "Ce que tu as fait dans les 5 minutes avant l'affichage du défi compte aussi.",
+      "Wiki et carte autorisés pendant tout le défi.",
+      "Une mort ou un dégât reçu ne remet jamais le compteur à zéro pendant ce défi."
     ],
     "4": [
-      "Aide générique niv.4 n°1",
-      "Aide générique niv.4 n°2"
+      "Les quantités du défi sont divisées par 2 (arrondi en dessous).",
+      "Garde seulement l'objectif : toutes les conditions du défi sont ignorées.",
+      "Les quantités baissent de 40 % et une condition au choix est ignorée.",
+      "Wiki, carte et tout l'équipement autorisés, et les quantités baissent de 25 %.",
+      "Ce que tu as fait dans les 10 minutes avant l'affichage du défi compte aussi, et une condition au choix est ignorée."
     ]
   }
 }

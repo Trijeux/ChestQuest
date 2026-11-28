@@ -23,6 +23,7 @@ let onglet = "0";
 function vide() {
   return {
     format: FORMAT_LISTE, version: 1, nom: "", jeu: "", description: "",
+    mise_en_place: [],
     defis: { 0: [], 1: [], 2: [], 3: [], 4: [] },
     malus: { 1: [], 2: [], 3: [], 4: [] },
     aides: { 1: [], 2: [], 3: [], 4: [] },
@@ -33,6 +34,7 @@ function normaliser(data) {
   if (!data || data.format !== FORMAT_LISTE) throw new Error("Ce fichier n'est pas une liste de défis ChestQuest.");
   const l = vide();
   l.nom = data.nom || ""; l.jeu = data.jeu || ""; l.description = data.description || "";
+  l.mise_en_place = [...(data.mise_en_place || [])];
   for (let n = 0; n < 5; n++) {
     l.defis[n] = (data.defis?.[n] || []).map((d) => ({
       titre: d.titre || "", description: d.description || "", conditions: [...(d.conditions || [])],
@@ -59,6 +61,7 @@ const estVide = (d) => !d.titre.trim() && !d.description.trim() && !d.conditions
 /** Liste propre pour le téléchargement (défis vides et lignes vides retirés). */
 function nettoyee() {
   const l = JSON.parse(JSON.stringify(L));
+  l.mise_en_place = l.mise_en_place.map((t) => t.trim()).filter(Boolean);
   for (let n = 0; n < 5; n++) {
     l.defis[n] = l.defis[n].filter((d) => !estVide(d)).map((d) => ({
       titre: d.titre.trim(), description: d.description.trim(), conditions: d.conditions.map((c) => c.trim()).filter(Boolean),
@@ -116,7 +119,11 @@ function dessiner() {
   const entete = el("div", { class: "resume" },
     champ("Nom de la liste", L.nom, (v) => (L.nom = v)),
     champ("Jeu", L.jeu, (v) => (L.jeu = v)),
-    champ("Description (optionnelle)", L.description, (v) => (L.description = v)));
+    champ("Description (optionnelle)", L.description, (v) => (L.description = v)),
+    el("div", { class: "champ", style: "grid-column: 1 / -1" },
+      el("label", {}, "Mise en place du jeu (optionnelle) : paramètres du monde, mods, début de partie. Une règle par ligne, affichée sous le joueur pendant la partie."),
+      el("textarea", { rows: 3, oninput: (e) => changer(() => (L.mise_en_place = e.target.value.split("\n"))) },
+        L.mise_en_place.join("\n"))));
 
   const onglets = el("div", { class: "onglets" },
     [0, 1, 2, 3, 4].map((n) => boutonOnglet(String(n), `Niv. ${n} — ${NOMS_NIVEAUX[n]}`, compte(n), CONSEIL_DEFIS[n], true)),
