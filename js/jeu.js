@@ -1,11 +1,11 @@
 // Écran de jeu : plateau + panneaux des joueurs. Ne modifie jamais la partie lui-même :
 // chaque action passe par options.agir(nom, args) (exécutée localement ou envoyée à l'hôte).
 import { el } from "./commun.js";
-import { TYPES, NOMS, NIVEAU, SYMBOLES, COULEURS, PROMOTIONS, autre, nomCase, decrireMalus, decrireBonus } from "./moteur.js";
+import { TYPES, NOMS, NIVEAU, SYMBOLES, COULEURS, PROMOTIONS, SEUIL_SERIE, autre, nomCase, decrireMalus, decrireBonus } from "./moteur.js";
 
 const TEXTE = "︎"; // force l'affichage « texte » (pas emoji) des pièces
 const TAGS = { dur: ["PLUS DUR", "rouge"], double: ["DOUBLE DÉFI", "rouge"], facile: ["PLUS FACILE", "vert"] };
-const IMPORTANT = /malus|bonus|gèlent|mange|victoire|pas de chance|dégel/i;
+const IMPORTANT = /malus|bonus|gèlent|mange|victoire|pas de chance|dégel|relance/i;
 
 const glyphe = (t) => SYMBOLES[t] + TEXTE;
 
@@ -186,7 +186,8 @@ export class VueJeu {
     const bloc = el("div", { class: "contenu-defi" });
     if (avecTitre) {
       bloc.append(el("div", { class: "tete-defi" }, el("b", {}, `${NOMS[t]} — niv. ${d.niveau}`),
-        TAGS[d.tag] && el("span", { class: `tag ${TAGS[d.tag][1]}` }, TAGS[d.tag][0])));
+        TAGS[d.tag] && el("span", { class: `tag ${TAGS[d.tag][1]}` }, TAGS[d.tag][0]),
+        d.serie && el("span", { class: "tag rouge" }, "SÉRIE")));
     }
     d.items.forEach((it, i) => {
       if (d.items.length > 1) bloc.append(el("div", { class: "gris petit" }, `Défi ${i + 1} / ${d.items.length}`));
@@ -194,6 +195,7 @@ export class VueJeu {
       if (it.description) bloc.append(el("div", { class: "desc" }, it.description));
       if (it.conditions?.length) bloc.append(el("ul", {}, it.conditions.map((c) => el("li", {}, c))));
     });
+    if (d.malus_serie) bloc.append(el("div", { class: "rouge gras" }, `⚠ Malus de série : ${d.malus_serie}`));
     for (const m of d.malus || []) bloc.append(el("div", { class: "rouge gras" }, `⚠ Malus : ${m}`));
     if (d.aide) bloc.append(el("div", { class: "vert gras" }, `✚ Aide : ${d.aide}`));
     return bloc;
@@ -249,6 +251,17 @@ export class VueJeu {
       parts.push(boite);
     }
     parts.push(el("h3", {}, "Défis"));
+    if (complet) {
+      parts.push(el("div", { class: "gris petit" }, J.relance
+        ? `🎲 Relance utilisée : elle revient quand ton défi ${NOMS[J.relance]} est réussi, raté ou abandonné.`
+        : "🎲 Relance disponible (nouveau défi sans malus)."));
+      const S = J.serie, seuil = SEUIL_SERIE[S.type];
+      if (S.type && seuil && S.n >= seuil - 1) {
+        parts.push(el("div", { class: S.n >= seuil ? "rouge petit" : "petit" }, S.n >= seuil
+          ? `🔥 Série : ${NOMS[S.type]} ×${S.n}. Tes nouveaux défis ${NOMS[S.type]} sont plus durs tant que tu ne bouges pas un autre type de pièce.`
+          : `Série : ${NOMS[S.type]} ×${S.n}. Encore un coup avec ce type et ses défis suivants seront plus durs.`));
+      }
+    }
     if (!complet) {
       parts.push(el("div", { class: "gris petit" }, "Les défis de l'adversaire sont cachés."));
     } else if (!visibles.length) {
@@ -263,20 +276,35 @@ export class VueJeu {
   }
 
   carte(coul, t, d, bloque) {
+    const J = this.p.j[coul];
     const tag = TAGS[d.tag];
     return el("div", { class: "carte" },
       el("div", { class: "tete-carte" },
         el("span", { class: "type" }, `${glyphe(t)} ${NOMS[t]}`),
         el("span", { class: "gris petit" }, `niv. ${d.niveau}`),
-        tag && el("span", { class: `tag ${tag[1]}` }, tag[0])),
+        tag && el("span", { class: `tag ${tag[1]}` }, tag[0]),
+        d.serie && el("span", { class: "tag rouge" }, "SÉRIE")),
       this.contenuDefi(d, t),
       el("div", { class: "rangee" },
         el("button", { class: "ok", disabled: bloque, onclick: () => this.o.agir("valider", [coul, t]) }, "✔ Réussi"),
+        el("button", { class: "ko", title: "Le défi ne peut plus être réussi (condition ratée pour de bon)", onclick: () => {
+          if (confirm(`Défi ${NOMS[t]} raté ?\n\nUn nouveau défi est tiré et tu reçois un malus (contrainte en jeu ou défi plus dur).`)) {
+            this.o.agir("rater", [coul, t]);
+          }
+        } }, "✖ Raté"),
         el("button", { class: "ko", onclick: () => {
           if (confirm(`Abandonner le défi ${NOMS[t]} ?\n\nUn nouveau défi est tiré et tu reçois un malus (contrainte en jeu ou défi plus dur).`)) {
             this.o.agir("abandonner", [coul, t]);
           }
-        } }, "✖ Abandonner")),
+        } }, "⚑ Abandonner"),
+        el("button", { disabled: !!J.relance,
+          title: J.relance ? `Relance utilisée (défi ${NOMS[J.relance]})` : "Nouveau défi sans malus, une seule relance à la fois",
+          onclick: () => {
+            if (confirm(`Relancer le défi ${NOMS[t]} ?\n\nUn nouveau défi est tiré, sans malus (le malus / bonus posé dessus reste). Ta relance revient quand ce nouveau défi est réussi, raté ou abandonné.`)) {
+              this.o.agir("relancer", [coul, t]);
+            }
+          } }, "🎲 Relancer")),
+      J.relance === t && el("div", { class: "gris petit" }, "🎲 Défi obtenu par la relance."),
       bloque && el("div", { class: "gris petit" }, "Pose d'abord ton malus / bonus."));
   }
 

@@ -128,6 +128,7 @@ legend { color: var(--gris); padding: 0 6px; }
 .tete-carte { display: flex; align-items: baseline; gap: 8px; }
 .tete-carte .type { font-weight: 700; font-size: 16px; }
 .tag { margin-left: auto; font-size: 12px; font-weight: 800; }
+.tag + .tag { margin-left: 6px; }
 .titre-defi { font-weight: 700; }
 .desc { color: #cfd5e2; }
 .contenu-defi ul { margin: 2px 0; padding-left: 20px; }

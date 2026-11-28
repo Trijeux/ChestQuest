@@ -44,6 +44,16 @@ try {
     p.valider("n", "pion"); vue.maj(p); clic(1, 3); clic(3, 3);
     p.valider("b", "pion"); vue.maj(p); clic(4, 4); clic(3, 3);
     ok(p.j.b.captures.length === 1, "prise");
+    // relance et raté par les boutons (confirmations acceptées)
+    window.confirm = () => true;
+    const carteB = (t) => [...document.querySelectorAll(".panneau")[0].querySelectorAll(".carte")].find((c) => c.textContent.includes(t));
+    const btn = (carte, texte) => [...carte.querySelectorAll("button")].find((b) => b.textContent.includes(texte));
+    btn(carteB("Cavalier"), "Relancer").click();
+    ok(p.j.b.relance === "cavalier" && btn(carteB("Cavalier"), "Relancer").disabled, "relance par le bouton");
+    ok(carteB("Cavalier").textContent.includes("obtenu par la relance"), "défi relancé signalé");
+    const malusAvant = JSON.stringify(p.j.b.malus);
+    btn(carteB("Cavalier"), "Raté").click();
+    ok(p.j.b.relance === null && JSON.stringify(p.j.b.malus) !== malusAvant, "raté par le bouton : malus + relance rendue");
     // abandon d'un défi
     p.abandonner("b", "dame"); vue.maj(p);
     sortie.push("malus blancs : " + JSON.stringify(p.j.b.malus));

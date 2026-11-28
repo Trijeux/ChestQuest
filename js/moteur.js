@@ -14,6 +14,8 @@ const CHANCES_BASE = { contrainte: 70, gel: 15, plus_dur: 15 };
 const CHANCES_DAME = { contrainte: 40, gel: 30, plus_dur: 30 };
 const BONUS_DE = { contrainte: "aide", gel: "gratuit", plus_dur: "plus_facile" };
 const RANG_PLUS_DUR = 5, RANG_PLUS_FACILE = 5, RANG_GRATUIT = 6;
+/** Série : après N coups d'affilée avec ce type de pièce, ses défis suivants sont plus durs (0 = jamais). */
+export const SEUIL_SERIE = { roi: 0, pion: 3, cavalier: 2, fou: 2, tour: 2, dame: 2 };
 
 export const FORMAT_LISTE = "chestquest_defis";
 export const FORMAT_GENERIQUES = "chestquest_generiques";
@@ -77,6 +79,8 @@ function nouveauJoueur(liste) {
     gel_niveau: 0,     // niveau de la pièce mangée qui a causé le gel
     choix_gel: null,   // niveau du gel que ce joueur doit poser sur une pièce adverse
     captures: [],
+    relance: null,     // type dont le défi vient de la relance (null = relance disponible)
+    serie: { type: null, n: 0 }, // coups d'affilée avec le même type de pièce
   };
 }
 
@@ -129,6 +133,38 @@ export class Partie {
 
   _defi(c, niveau, tag = "normal") {
     return { niveau, items: [this._piocherDefi(c, niveau)], tag, malus: [], aide: null };
+  }
+
+  /** Remet un défi tiré dans sa pioche (relance) : il pourra ressortir avant les doublons,
+   *  mais jamais au tirage suivant. */
+  _remettre(c, item) {
+    const s = JSON.stringify(item);
+    for (let n = 0; n < 5; n++) {
+      const i = (this.j[c].liste.defis[String(n)] || []).findIndex((x) => JSON.stringify(x) === s);
+      if (i < 0) continue;
+      const pile = this.j[c].pioches[`defis:${n}`];
+      // pile vide : tout est déjà sorti, le prochain tirage remélange toute la liste (lui compris)
+      if (pile?.length && !pile.includes(i)) pile.splice(Math.floor(Math.random() * pile.length), 0, i);
+      return;
+    }
+  }
+
+  /** Ce joueur est en série sur ce type : ses nouveaux défis de ce type sont plus durs. */
+  enSerie(c, t) {
+    const s = this.j[c].serie;
+    return SEUIL_SERIE[t] > 0 && s.type === t && s.n >= SEUIL_SERIE[t];
+  }
+
+  /** Nouveau défi du type t, décalé de n niveaux (malus / bonus posés dessus).
+   *  serie : +1 niveau ; la dame (rien au-dessus) tire à 50/50 un malus imposé ou un double défi. */
+  _nouveauDefi(c, t, n = 0, serie = false) {
+    let malusSerie = null;
+    if (serie && t === "dame" && Math.random() < 0.5) malusSerie = this._piocherTexte(c, "malus", NIVEAU[t]);
+    const total = n + (serie && !malusSerie ? 1 : 0);
+    const tag = total > 0 ? "dur" : total < 0 ? "facile" : "normal";
+    const d = this._defiNiveau(c, NIVEAU[t] + total, tag);
+    if (serie) { d.serie = true; d.malus_serie = malusSerie; }
+    return d;
   }
 
   _defiNiveau(c, niveau, tag) {
@@ -233,6 +269,11 @@ export class Partie {
     const J = this.j[couleur];
     const p = this.plateau[r][c];
     const prise = this.plateau[r2][c2];
+    if (!e.gratuit) { // un coup gagné par un défi compte dans la série de son type
+      if (J.serie.type === p.t) J.serie.n += 1; else J.serie = { type: p.t, n: 1 };
+    } else if (J.serie.type !== p.t) {
+      J.serie = { type: null, n: 0 }; // un autre type a bougé : la série repart à 0
+    }
     this.plateau[r2][c2] = p;
     this.plateau[r][c] = null;
     p.bouge = true;
@@ -296,9 +337,15 @@ export class Partie {
         const m = J[slot];
         if (m?.cible && !this.mobile(couleur, m.cible)) this._liberer(couleur, slot);
       }
+      if (J.relance && !this.pieces(couleur, J.relance).length) {
+        this.log(`${COULEURS[couleur]} : plus aucun(e) ${NOMS[J.relance]}, la relance est de nouveau disponible.`);
+        J.relance = null;
+      }
       const enAttente = new Set(J.a_jouer.filter((e) => !e.gratuit).map((e) => e.type));
       for (const t of TYPES) {
-        if (!enAttente.has(t) && !J.defis[t] && this.mobile(couleur, t)) J.defis[t] = this._defi(couleur, NIVEAU[t]);
+        if (!enAttente.has(t) && !J.defis[t] && this.mobile(couleur, t)) {
+          J.defis[t] = this._nouveauDefi(couleur, t, 0, this.enSerie(couleur, t));
+        }
       }
     }
   }
@@ -318,16 +365,45 @@ export class Partie {
     for (const slot of ["malus", "bonus"]) if (J[slot]?.cible === type) J[slot] = null;
     J.a_jouer.push({ type, gratuit: false });
     this.log(`${COULEURS[couleur]} : défi ${NOMS[type]} réussi, à toi de bouger un(e) ${NOMS[type]}.`);
+    this._rendreRelance(couleur, type);
+  }
+
+  /** Le défi obtenu par la relance est fini (réussi, raté ou abandonné) : la relance revient. */
+  _rendreRelance(couleur, type) {
+    const J = this.j[couleur];
+    if (J.relance !== type) return;
+    J.relance = null;
+    this.log(`${COULEURS[couleur]} : relance de nouveau disponible.`);
   }
 
   /** Nouveau défi tiré tout de suite. Le malus/bonus posé dessus reste sur le nouveau défi,
    *  et le malus d'abandon s'ajoute au malus actuel (il se cumule ou le durcit). */
-  abandonner(couleur, type) {
+  abandonner(couleur, type) { this._echec(couleur, type, "abandonné"); }
+
+  /** Défi raté pour de bon (impossible à réussir maintenant) : mêmes effets qu'un abandon. */
+  rater(couleur, type) { this._echec(couleur, type, "raté"); }
+
+  _echec(couleur, type, mot) {
     if (this.gagnant) throw new Refus("La partie est finie.");
     if (!this.defiVisible(couleur, type)) throw new Refus("Ce défi n'est pas jouable maintenant.");
-    this.log(`${COULEURS[couleur]} : défi ${NOMS[type]} abandonné, nouveau défi tiré.`);
+    this.log(`${COULEURS[couleur]} : défi ${NOMS[type]} ${mot}, nouveau défi tiré.`);
     this._cumulerMalus(couleur, hasard(["contrainte", "plus_dur"]), NIVEAU[type], type);
     this._construire(couleur, type, true);
+    this._rendreRelance(couleur, type);
+  }
+
+  /** Relance : nouveau défi sans malus, l'ancien retourne dans la pioche. Une seule relance par
+   *  joueur ; elle revient quand le défi obtenu est réussi, raté ou abandonné. */
+  relancer(couleur, type) {
+    if (this.gagnant) throw new Refus("La partie est finie.");
+    const J = this.j[couleur];
+    if (J.relance) throw new Refus(`Relance déjà utilisée : elle revient quand ton défi ${NOMS[J.relance]} est réussi, raté ou abandonné.`);
+    if (!this.defiVisible(couleur, type)) throw new Refus("Ce défi n'est pas jouable maintenant.");
+    const ancien = J.defis[type];
+    this._construire(couleur, type, true);
+    for (const it of ancien.items) this._remettre(couleur, it);
+    J.relance = type;
+    this.log(`${COULEURS[couleur]} : défi ${NOMS[type]} relancé (sans malus), nouveau défi tiré.`);
   }
 
   // ---------------------------------------------------------------- malus / bonus
@@ -339,8 +415,9 @@ export class Partie {
     const b = J.bonus?.cible === t ? J.bonus : null;
     if (nouveau || !J.defis[t]) {
       const n = (m ? m.durcir : 0) - (b && b.genre === "plus_facile" ? 1 : 0);
-      const tag = n > 0 ? "dur" : n < 0 ? "facile" : "normal";
-      J.defis[t] = this._defiNiveau(c, NIVEAU[t] + n, tag);
+      // la pénalité de série reste sur le défi de ce type jusqu'à ce qu'il soit réussi
+      const serie = !!J.defis[t]?.serie || this.enSerie(c, t);
+      J.defis[t] = this._nouveauDefi(c, t, n, serie);
     }
     const d = J.defis[t];
     d.malus = m ? [...m.contraintes] : [];
@@ -495,6 +572,8 @@ export class Partie {
     for (const J of Object.values(p.j)) { // sauvegardes de l'ancien prototype
       if (J.choix_gel === false || J.choix_gel === true) J.choix_gel = J.choix_gel ? 1 : null;
       if (J.gel_niveau === undefined) J.gel_niveau = 1;
+      if (J.relance === undefined) J.relance = null;
+      if (!J.serie) J.serie = { type: null, n: 0 };
     }
     p.journal = d.journal || [];
     p.gagnant = d.gagnant || null;
@@ -507,6 +586,8 @@ export class Partie {
 export const ACTIONS = {
   valider: (p, c, t) => p.valider(c, t),
   abandonner: (p, c, t) => p.abandonner(c, t),
+  rater: (p, c, t) => p.rater(c, t),
+  relancer: (p, c, t) => p.relancer(c, t),
   deplacer: (p, c, src, dst, promo) => p.deplacer(c, src, dst, promo),
   geler: (p, c, r, col) => p.geler(c, r, col),
   appliquerMalus: (p, c, t) => p.appliquerMalus(c, t),

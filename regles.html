@@ -32,6 +32,7 @@
       <li>Quand une pièce a bougé, son type tire un nouveau défi.</li>
       <li>Si la pièce n'a plus de coup possible ou se fait manger avant que tu la bouges : pas de chance, le défi est perdu.</li>
       <li>Validation <b>sur l'honneur</b>. Pas de chrono ni de limite d'essais. Défis courts : 30 min maximum.</li>
+      <li>Sur chaque défi : <b>Réussi</b>, <b>Raté</b>, <b>Abandonner</b> ou <b>Relancer</b> (voir plus bas).</li>
       <li>Tu ne vois pas les défis de ton adversaire.</li>
       <li>Si les deux joueurs visent la même case, le premier clic gagne.</li>
     </ul>
@@ -53,10 +54,34 @@
       <li><b>Promotion</b> : au choix. La nouvelle pièce prend le défi de son type (une dame passe au niveau 4).</li>
     </ul>
 
-    <h2>Abandonner un défi</h2>
+    <h2>Abandonner ou rater un défi</h2>
     <p>Possible à tout moment : un nouveau défi est tiré tout de suite, et tu reçois un malus (50 % contrainte en jeu,
       50 % défi plus dur). Le malus ou le bonus qui était posé sur le défi reste sur le nouveau. Les malus d'abandon se
       cumulent : une contrainte s'ajoute aux autres, un « plus dur » monte encore d'un niveau.</p>
+    <p><b>Raté</b> : quand une condition du défi est ratée pour de bon (impossible de recommencer), clique « Raté ».
+      Mêmes effets qu'un abandon. Un défi qu'on peut retenter (nouvelle run, recharger...) n'est pas raté : on continue.</p>
+
+    <h2>Relancer un défi</h2>
+    <ul>
+      <li>Pour un défi impossible ou trop loin de là où tu en es dans ton jeu : « Relancer » tire un nouveau défi,
+        <b>sans malus</b>. Le malus ou le bonus posé dessus reste sur le nouveau.</li>
+      <li>Le défi relancé retourne dans la pioche : il pourra ressortir plus tard, avant les doublons.</li>
+      <li><b>Une seule relance</b> par joueur. Elle revient quand le défi obtenu par la relance est réussi, raté ou abandonné.</li>
+    </ul>
+
+    <h2>Série</h2>
+    <p>Bouger plusieurs fois d'affilée le même type de pièce rend ses défis suivants plus durs (niveau au-dessus) :</p>
+    <table>
+      <tr><th>Pièce</th><th>Plus dur après</th></tr>
+      <tr><td>Pion</td><td>3 coups d'affilée</td></tr>
+      <tr><td>Cavalier, Fou, Tour</td><td>2 coups d'affilée</td></tr>
+      <tr><td>Dame</td><td>2 coups d'affilée : à 50/50, un malus imposé (contrainte en jeu) ou un double défi</td></tr>
+      <tr><td>Roi</td><td>jamais</td></tr>
+    </table>
+    <ul>
+      <li>La série repart à 0 dès que tu bouges un autre type de pièce. Un mouvement gratuit ne compte pas dans la série.</li>
+      <li>Un défi déjà tiré plus dur le reste jusqu'à ce qu'il soit réussi (même après une relance ou un abandon).</li>
+    </ul>
 
     <h2>Mode malus (option)</h2>
     <p>Quand tu manges une pièce, ton adversaire reçoit un malus. Plus la pièce mangée est forte, plus le malus est dur.</p>

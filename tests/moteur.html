@@ -34,7 +34,11 @@ try {
     const ts = vis();
     ok(ts.length, "aucun défi visible");
     const t = hasard(ts);
-    if (Math.random() < 0.1) p.abandonner(c, t); else p.valider(c, t);
+    const x = Math.random();
+    if (x < 0.05) p.abandonner(c, t);
+    else if (x < 0.1) p.rater(c, t);
+    else if (x < 0.15 && !J.relance) p.relancer(c, t);
+    else p.valider(c, t);
   }
   const fins = { b: 0, n: 0, aucun: 0 };
   for (let n = 0; n < 300; n++) {
@@ -117,6 +121,69 @@ try {
   p._malusCapture("b", "n", "plus_dur", 1); p.appliquerMalus("b", "pion");
   p._bonusCapture("b", "plus_facile", 1); p.utiliserBonus("b", "pion");
   ok(p.j.b.defis.pion.niveau === 1, "durci + facile se compensent");
+
+  // ------------------------------------------------ raté
+  p = new Partie({ b: L, n: L }, true, false, G);
+  p.rater("b", "pion");
+  ok(p.j.b.malus && p.j.b.defis.pion && p.journal.at(-2).includes("raté"), "raté = nouveau défi + malus");
+
+  // ------------------------------------------------ relance
+  p = new Partie({ b: L, n: L }, true, false, G);
+  const avant = JSON.stringify(p.j.b.defis.pion.items[0]);
+  p.relancer("b", "pion");
+  ok(!p.j.b.malus && p.j.b.relance === "pion", "relance sans malus");
+  ok(JSON.stringify(p.j.b.defis.pion.items[0]) !== avant || L.defis["1"].length === 1, "relance : nouveau défi");
+  const iAvant = L.defis["1"].findIndex((x) => JSON.stringify(x) === avant);
+  ok(p.j.b.pioches["defis:1"].includes(iAvant), "défi relancé remis dans la pioche");
+  ok(p.j.b.pioches["defis:1"].at(-1) !== iAvant, "défi relancé pas re-tiré tout de suite");
+  try { p.relancer("b", "cavalier"); ok(false, "une seule relance"); } catch (e) { ok(e instanceof Refus, "refus relance"); }
+  p.valider("b", "cavalier"); ok(p.j.b.relance === "pion", "un autre défi réussi ne rend pas la relance");
+  p.valider("b", "pion"); ok(p.j.b.relance === null, "relance rendue (défi relancé réussi)");
+  p = new Partie({ b: L, n: L }, true, false, G);
+  p.relancer("b", "pion"); p.abandonner("b", "pion"); ok(p.j.b.relance === null, "relance rendue à l'abandon");
+  p = new Partie({ b: L, n: L }, true, false, G);
+  p.relancer("b", "pion"); p.rater("b", "pion"); ok(p.j.b.relance === null, "relance rendue au raté");
+  p = new Partie({ b: L, n: L }, true, false, G);
+  p._malusCapture("b", "n", "plus_dur", 1); p.appliquerMalus("b", "pion");
+  p.relancer("b", "pion");
+  ok(p.j.b.malus.cible === "pion" && p.j.b.defis.pion.niveau === 2, "malus gardé à la relance");
+
+  // ------------------------------------------------ série
+  const jouer = (q, c, t) => { // réussit le défi t et joue le premier coup possible
+    q.valider(c, t);
+    const s = q.pieces(c, t).find(([r, cc]) => q.coupsJouables(c, r, cc).length);
+    q.deplacer(c, s, q.coupsJouables(c, ...s)[0]);
+  };
+  p = new Partie({ b: L, n: L }, false, false, G);
+  jouer(p, "b", "cavalier"); ok(p.j.b.defis.cavalier.niveau === 2 && !p.j.b.defis.cavalier.serie, "cavalier ×1 : normal");
+  jouer(p, "b", "cavalier"); ok(p.j.b.defis.cavalier.niveau === 3 && p.j.b.defis.cavalier.serie, "cavalier ×2 : plus dur");
+  jouer(p, "b", "pion"); ok(p.j.b.serie.type === "pion" && p.j.b.serie.n === 1, "série remise à 0 par un autre type");
+  ok(p.j.b.defis.cavalier.niveau === 3, "le défi déjà durci le reste");
+  jouer(p, "b", "pion"); ok(!p.j.b.defis.pion.serie, "pion ×2 : normal");
+  jouer(p, "b", "pion"); ok(p.j.b.defis.pion.niveau === 2 && p.j.b.defis.pion.serie, "pion ×3 : plus dur");
+  p.abandonner("b", "pion"); ok(p.j.b.defis.pion.serie, "pénalité de série gardée à l'abandon");
+
+  p = vide(false, false); mettre(p, 4, 4, "b", "roi"); mettre(p, 0, 7, "n", "roi"); p.completer();
+  for (let i = 0; i < 4; i++) jouer(p, "b", "roi");
+  ok(p.j.b.defis.roi.niveau === 0 && !p.j.b.defis.roi.serie, "roi : jamais de série");
+
+  const dames = { contrainte: 0, double: 0 };
+  for (let i = 0; i < 400; i++) {
+    const q = vide(false, false); mettre(q, 4, 4, "b", "dame"); mettre(q, 7, 7, "b", "roi"); mettre(q, 0, 0, "n", "roi"); q.completer();
+    jouer(q, "b", "dame"); jouer(q, "b", "dame");
+    const d = q.j.b.defis.dame;
+    ok(d.serie, "dame en série");
+    if (d.malus_serie) { ok(d.niveau === 4, "dame + malus de série : niveau 4"); dames.contrainte++; }
+    else { ok(d.tag === "double" && d.items.length === 2, "dame en série : double défi"); dames.double++; }
+  }
+  log(`dame en série contrainte/double : ${dames.contrainte}/${dames.double} (attendu ~200/200)`);
+
+  // anciennes sauvegardes (sans relance ni série)
+  const vieux = new Partie({ b: L, n: L }, true, false, G).versDict();
+  for (const J of Object.values(vieux.joueurs)) { delete J.relance; delete J.serie; }
+  const charge = Partie.depuisDict(vieux);
+  ok(charge.j.b.relance === null && charge.j.b.serie.n === 0, "ancienne sauvegarde chargée");
+  charge.relancer("b", "pion"); jouer(charge, "b", "cavalier");
 
   log("TOUS LES TESTS OK");
 } catch (e) {
