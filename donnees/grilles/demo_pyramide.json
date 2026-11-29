@@ -1,0 +1,407 @@
+{
+  "format": "defi_en_arbre",
+  "version": 3,
+  "type": "pyramide",
+  "nom": "Démo Pyramide",
+  "description": "Démo de test : 8 cases à la base, jusqu'au drapeau au sommet.",
+  "mode": "chemin",
+  "base": 8,
+  "defis": [
+    {
+      "col": 0,
+      "ligne": 0,
+      "titre": "Test 1-1",
+      "jeu": "Jeu test A",
+      "description": "Description du défi test 1-1 (ligne 1, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 1-1",
+        "Règle test 2 du défi 1-1"
+      ]
+    },
+    {
+      "col": 1,
+      "ligne": 0,
+      "titre": "Test 1-2",
+      "jeu": "Jeu test B",
+      "description": "Description du défi test 1-2 (ligne 1, case 2).",
+      "conditions": [
+        "Règle test 1 du défi 1-2",
+        "Règle test 2 du défi 1-2"
+      ]
+    },
+    {
+      "col": 2,
+      "ligne": 0,
+      "titre": "Test 1-3",
+      "jeu": "Jeu test C",
+      "description": "Description du défi test 1-3 (ligne 1, case 3).",
+      "conditions": [
+        "Règle test 1 du défi 1-3",
+        "Règle test 2 du défi 1-3"
+      ]
+    },
+    {
+      "col": 3,
+      "ligne": 0,
+      "titre": "Test 1-4",
+      "jeu": "Jeu test D",
+      "description": "Description du défi test 1-4 (ligne 1, case 4).",
+      "conditions": [
+        "Règle test 1 du défi 1-4",
+        "Règle test 2 du défi 1-4"
+      ]
+    },
+    {
+      "col": 4,
+      "ligne": 0,
+      "titre": "Test 1-5",
+      "jeu": "Jeu test E",
+      "description": "Description du défi test 1-5 (ligne 1, case 5).",
+      "conditions": [
+        "Règle test 1 du défi 1-5",
+        "Règle test 2 du défi 1-5"
+      ]
+    },
+    {
+      "col": 5,
+      "ligne": 0,
+      "titre": "Test 1-6",
+      "jeu": "Jeu test F",
+      "description": "Description du défi test 1-6 (ligne 1, case 6).",
+      "conditions": [
+        "Règle test 1 du défi 1-6",
+        "Règle test 2 du défi 1-6"
+      ]
+    },
+    {
+      "col": 6,
+      "ligne": 0,
+      "titre": "Test 1-7",
+      "jeu": "Jeu test G",
+      "description": "Description du défi test 1-7 (ligne 1, case 7).",
+      "conditions": [
+        "Règle test 1 du défi 1-7",
+        "Règle test 2 du défi 1-7"
+      ]
+    },
+    {
+      "col": 7,
+      "ligne": 0,
+      "titre": "Test 1-8",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 1-8 (ligne 1, case 8).",
+      "conditions": [
+        "Règle test 1 du défi 1-8",
+        "Règle test 2 du défi 1-8"
+      ]
+    },
+    {
+      "col": 0,
+      "ligne": 1,
+      "titre": "Test 2-1",
+      "jeu": "Jeu test B",
+      "description": "Description du défi test 2-1 (ligne 2, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 2-1",
+        "Règle test 2 du défi 2-1"
+      ]
+    },
+    {
+      "col": 1,
+      "ligne": 1,
+      "titre": "Test 2-2",
+      "jeu": "Jeu test C",
+      "description": "Description du défi test 2-2 (ligne 2, case 2).",
+      "conditions": [
+        "Règle test 1 du défi 2-2",
+        "Règle test 2 du défi 2-2"
+      ]
+    },
+    {
+      "col": 2,
+      "ligne": 1,
+      "titre": "Test 2-3",
+      "jeu": "Jeu test D",
+      "description": "Description du défi test 2-3 (ligne 2, case 3).",
+      "conditions": [
+        "Règle test 1 du défi 2-3",
+        "Règle test 2 du défi 2-3"
+      ]
+    },
+    {
+      "col": 3,
+      "ligne": 1,
+      "titre": "Test 2-4",
+      "jeu": "Jeu test E",
+      "description": "Description du défi test 2-4 (ligne 2, case 4).",
+      "conditions": [
+        "Règle test 1 du défi 2-4",
+        "Règle test 2 du défi 2-4"
+      ]
+    },
+    {
+      "col": 4,
+      "ligne": 1,
+      "titre": "Test 2-5",
+      "jeu": "Jeu test F",
+      "description": "Description du défi test 2-5 (ligne 2, case 5).",
+      "conditions": [
+        "Règle test 1 du défi 2-5",
+        "Règle test 2 du défi 2-5"
+      ]
+    },
+    {
+      "col": 5,
+      "ligne": 1,
+      "titre": "Test 2-6",
+      "jeu": "Jeu test G",
+      "description": "Description du défi test 2-6 (ligne 2, case 6).",
+      "conditions": [
+        "Règle test 1 du défi 2-6",
+        "Règle test 2 du défi 2-6"
+      ]
+    },
+    {
+      "col": 6,
+      "ligne": 1,
+      "titre": "Test 2-7",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 2-7 (ligne 2, case 7).",
+      "conditions": [
+        "Règle test 1 du défi 2-7",
+        "Règle test 2 du défi 2-7"
+      ]
+    },
+    {
+      "col": 0,
+      "ligne": 2,
+      "titre": "Test 3-1",
+      "jeu": "Jeu test C",
+      "description": "Description du défi test 3-1 (ligne 3, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 3-1",
+        "Règle test 2 du défi 3-1"
+      ]
+    },
+    {
+      "col": 1,
+      "ligne": 2,
+      "titre": "Test 3-2",
+      "jeu": "Jeu test D",
+      "description": "Description du défi test 3-2 (ligne 3, case 2).",
+      "conditions": [
+        "Règle test 1 du défi 3-2",
+        "Règle test 2 du défi 3-2"
+      ]
+    },
+    {
+      "col": 2,
+      "ligne": 2,
+      "titre": "Test 3-3",
+      "jeu": "Jeu test E",
+      "description": "Description du défi test 3-3 (ligne 3, case 3).",
+      "conditions": [
+        "Règle test 1 du défi 3-3",
+        "Règle test 2 du défi 3-3"
+      ]
+    },
+    {
+      "col": 3,
+      "ligne": 2,
+      "titre": "Test 3-4",
+      "jeu": "Jeu test F",
+      "description": "Description du défi test 3-4 (ligne 3, case 4).",
+      "conditions": [
+        "Règle test 1 du défi 3-4",
+        "Règle test 2 du défi 3-4"
+      ]
+    },
+    {
+      "col": 4,
+      "ligne": 2,
+      "titre": "Test 3-5",
+      "jeu": "Jeu test G",
+      "description": "Description du défi test 3-5 (ligne 3, case 5).",
+      "conditions": [
+        "Règle test 1 du défi 3-5",
+        "Règle test 2 du défi 3-5"
+      ]
+    },
+    {
+      "col": 5,
+      "ligne": 2,
+      "titre": "Test 3-6",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 3-6 (ligne 3, case 6).",
+      "conditions": [
+        "Règle test 1 du défi 3-6",
+        "Règle test 2 du défi 3-6"
+      ]
+    },
+    {
+      "col": 0,
+      "ligne": 3,
+      "titre": "Test 4-1",
+      "jeu": "Jeu test D",
+      "description": "Description du défi test 4-1 (ligne 4, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 4-1",
+        "Règle test 2 du défi 4-1"
+      ]
+    },
+    {
+      "col": 1,
+      "ligne": 3,
+      "titre": "Test 4-2",
+      "jeu": "Jeu test E",
+      "description": "Description du défi test 4-2 (ligne 4, case 2).",
+      "conditions": [
+        "Règle test 1 du défi 4-2",
+        "Règle test 2 du défi 4-2"
+      ]
+    },
+    {
+      "col": 2,
+      "ligne": 3,
+      "titre": "Test 4-3",
+      "jeu": "Jeu test F",
+      "description": "Description du défi test 4-3 (ligne 4, case 3).",
+      "conditions": [
+        "Règle test 1 du défi 4-3",
+        "Règle test 2 du défi 4-3"
+      ]
+    },
+    {
+      "col": 3,
+      "ligne": 3,
+      "titre": "Test 4-4",
+      "jeu": "Jeu test G",
+      "description": "Description du défi test 4-4 (ligne 4, case 4).",
+      "conditions": [
+        "Règle test 1 du défi 4-4",
+        "Règle test 2 du défi 4-4"
+      ]
+    },
+    {
+      "col": 4,
+      "ligne": 3,
+      "titre": "Test 4-5",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 4-5 (ligne 4, case 5).",
+      "conditions": [
+        "Règle test 1 du défi 4-5",
+        "Règle test 2 du défi 4-5"
+      ]
+    },
+    {
+      "col": 0,
+      "ligne": 4,
+      "titre": "Test 5-1",
+      "jeu": "Jeu test E",
+      "description": "Description du défi test 5-1 (ligne 5, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 5-1",
+        "Règle test 2 du défi 5-1"
+      ]
+    },
+    {
+      "col": 1,
+      "ligne": 4,
+      "titre": "Test 5-2",
+      "jeu": "Jeu test F",
+      "description": "Description du défi test 5-2 (ligne 5, case 2).",
+      "conditions": [
+        "Règle test 1 du défi 5-2",
+        "Règle test 2 du défi 5-2"
+      ]
+    },
+    {
+      "col": 2,
+      "ligne": 4,
+      "titre": "Test 5-3",
+      "jeu": "Jeu test G",
+      "description": "Description du défi test 5-3 (ligne 5, case 3).",
+      "conditions": [
+        "Règle test 1 du défi 5-3",
+        "Règle test 2 du défi 5-3"
+      ]
+    },
+    {
+      "col": 3,
+      "ligne": 4,
+      "titre": "Test 5-4",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 5-4 (ligne 5, case 4).",
+      "conditions": [
+        "Règle test 1 du défi 5-4",
+        "Règle test 2 du défi 5-4"
+      ]
+    },
+    {
+      "col": 0,
+      "ligne": 5,
+      "titre": "Test 6-1",
+      "jeu": "Jeu test F",
+      "description": "Description du défi test 6-1 (ligne 6, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 6-1",
+        "Règle test 2 du défi 6-1"
+      ]
+    },
+    {
+      "col": 1,
+      "ligne": 5,
+      "titre": "Test 6-2",
+      "jeu": "Jeu test G",
+      "description": "Description du défi test 6-2 (ligne 6, case 2).",
+      "conditions": [
+        "Règle test 1 du défi 6-2",
+        "Règle test 2 du défi 6-2"
+      ]
+    },
+    {
+      "col": 2,
+      "ligne": 5,
+      "titre": "Test 6-3",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 6-3 (ligne 6, case 3).",
+      "conditions": [
+        "Règle test 1 du défi 6-3",
+        "Règle test 2 du défi 6-3"
+      ]
+    },
+    {
+      "col": 0,
+      "ligne": 6,
+      "titre": "Test 7-1",
+      "jeu": "Jeu test G",
+      "description": "Description du défi test 7-1 (ligne 7, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 7-1",
+        "Règle test 2 du défi 7-1"
+      ]
+    },
+    {
+      "col": 1,
+      "ligne": 6,
+      "titre": "Test 7-2",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 7-2 (ligne 7, case 2).",
+      "conditions": [
+        "Règle test 1 du défi 7-2",
+        "Règle test 2 du défi 7-2"
+      ]
+    },
+    {
+      "col": 0,
+      "ligne": 7,
+      "titre": "Final Test 8-1",
+      "jeu": "Jeu test H",
+      "description": "Description du défi test 8-1 (ligne 8, case 1).",
+      "conditions": [
+        "Règle test 1 du défi 8-1",
+        "Règle test 2 du défi 8-1"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,27 @@
 // Éditeur de listes de défis : crée / modifie une liste, puis la télécharge (.json).
+// Les grilles (Pyramide, Colonnes, Bingo) ont leur éditeur dans editeur_grille.js.
 import { $, el, telecharger, choisirJSON, chargerDonnee, toast, nomFichier } from "./commun.js";
 import { FORMAT_LISTE, NOMS_NIVEAUX } from "./moteur.js";
+import { FORMAT_GRILLE } from "./grille.js";
+import { demarrerGrille } from "./editeur_grille.js";
+
+const CLE_MODE = "chestquest_editeur_mode";
+let modeEditeur = "liste";
+
+/** Boutons pour passer de l'éditeur de listes d'échecs à celui des grilles. */
+function barreBascule() {
+  const bouton = (mode, texte) => el("button", { class: modeEditeur === mode ? "actif" : "", onclick: () => basculer(mode) }, texte);
+  return el("div", { class: "bascule-editeur" },
+    bouton("liste", "♚︎ Liste de défis (échecs)"),
+    bouton("grille", "▦ Grille (Pyramide / Colonnes / Bingo)"));
+}
+
+function basculer(mode, data = null) {
+  modeEditeur = mode;
+  try { localStorage.setItem(CLE_MODE, mode); } catch { /* ignoré */ }
+  if (mode === "grille") demarrerGrille(racine, barreBascule, data);
+  else dessiner();
+}
 
 const CLE_BROUILLON = "chestquest_brouillon_editeur";
 // Conseils (pas obligatoires) pour ne pas retomber trop souvent sur le même défi.
@@ -103,6 +124,7 @@ function dessiner() {
       try {
         const data = await choisirJSON();
         if (!data) return;
+        if (data.format === FORMAT_GRILLE) return basculer("grille", data);
         L = normaliser(data); onglet = "0"; sauverBrouillon(); dessiner();
         toast(`Liste « ${L.nom} » ouverte.`);
       } catch (e) { toast(e.message, "erreur"); }
@@ -133,6 +155,7 @@ function dessiner() {
 
   racine.replaceChildren(
     el("h1", {}, "Éditeur de défis"),
+    barreBascule(),
     el("p", { class: "gris" }, "Crée la liste de défis d'un jeu. Chaque type de pièce pioche dans son niveau : plus la pièce est forte, plus le défi est dur. Les défis sont courts : 30 minutes maximum. Précise à partir de quand la contrainte commence (la mise en place ne compte pas)."),
     outils, entete, onglets, contenuOnglet());
 }
@@ -225,4 +248,9 @@ try {
   const b = JSON.parse(localStorage.getItem(CLE_BROUILLON));
   L = b ? normaliser(b) : vide();
 } catch { L = vide(); }
-dessiner();
+let modeDepart = "liste";
+try {
+  if (new URLSearchParams(location.search).has("grille")) modeDepart = "grille";
+  else if (localStorage.getItem(CLE_MODE) === "grille") modeDepart = "grille";
+} catch { /* ignoré */ }
+basculer(modeDepart);

@@ -31,9 +31,13 @@ try {
   // ---------------- 1. jeu commun
   await charger(A, "../index.html?test=1");
   (await attendre(A, () => bouton(A, "Créer"), "accueil")).click();
-  (await attendre(A, () => bouton(A, "Créer le salon"), "config")).click();
-  const code = (await attendre(A, (d) => d.querySelector(".grand-code"), "code")).textContent;
+  await attendre(A, () => bouton(A, "Créer le salon"), "config");
+  // Sans mode malus : la prise de d5 donnerait aux Noirs un malus à poser avant de valider le cavalier.
+  [...doc(A).querySelectorAll('input[type="checkbox"]')].find((x) => x.parentElement.textContent.includes("MALUS")).click();
+  bouton(A, "Créer le salon").click();
+  const code =(await attendre(A, (d) => d.querySelector(".grand-code"), "code")).textContent;
   log("salon créé : " + code);
+  await attendre(A, () => localStorage.getItem("chestquest_test_salon_" + code) !== null, "salon ouvert");
   ok(bouton(A, "Lancer la partie").disabled, "lancer désactivé sans adversaire");
   await charger(B, `../index.html?test=1&salon=${code}`);
   await attendre(B, (d) => d.body.textContent.includes("Tu joues les Noirs"), "infos salon chez l'invité");
@@ -84,6 +88,7 @@ try {
   couleur.value = "n";
   bouton(A, "Créer le salon").click();
   const code2 = (await attendre(A, (d) => d.querySelector(".grand-code"), "code 2")).textContent;
+  await attendre(A, () => localStorage.getItem("chestquest_test_salon_" + code2) !== null, "salon 2 ouvert");
   await charger(B, `../index.html?test=1&salon=${code2}`);
   await attendre(B, () => bouton(B, "Envoyer ma liste"), "choix de liste chez l'invité");
   ok(bouton(A, "Lancer la partie").disabled, "lancer désactivé sans liste invité");

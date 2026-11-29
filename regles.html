@@ -18,6 +18,7 @@
   </header>
   <main class="regles">
     <h1>Règles de ChestQuest</h1>
+    <p class="gris">Deux sortes de parties : les <b>échecs à défis</b> (ci-dessous) et les <a href="#grilles">grilles de défis</a> (Pyramide, Colonnes, Bingo).</p>
     <p>Une partie d'échecs à deux, mais <b>en temps réel</b> : il n'y a pas de tour. Pour déplacer une pièce, il faut réussir
       un <b>défi gaming</b> lié à cette pièce. Plus tu réussis vite tes défis, plus tu joues.</p>
 
@@ -114,6 +115,45 @@
       <li>Les listes se créent dans l'<a href="editeur.html">éditeur de défis</a>, puis se chargent au lancement.</li>
       <li>Une partie peut être <b>exportée</b> à tout moment, puis reprise (la sauvegarde contient les listes de défis).</li>
     </ul>
+
+    <h1 id="grilles">Les grilles de défis</h1>
+    <p>Pyramide, Colonnes ou Bingo : chaque case est un défi gaming (environ 1 h, la mise en place ne compte pas).
+      Validation <b>sur l'honneur</b>, essais illimités. Ici, <b>pas de malus ni de bonus</b> : c'est seulement pour les échecs.</p>
+
+    <h2>Les trois grilles</h2>
+    <ul>
+      <li><b>Pyramide</b> (base de N cases, puis N-1… jusqu'au sommet ⚑) : valider une case révèle ses voisines de gauche et de droite et les <b>2 cases au-dessus</b>.</li>
+      <li><b>Colonnes</b> (grille rectangulaire) : valider une case révèle ses voisines de gauche et de droite et <b>celle au-dessus</b>.</li>
+      <li>Pyramide et Colonnes : la rangée du bas est visible dès le départ. Réussir un défi ⚑ de la rangée du haut termine la grille.</li>
+      <li><b>Bingo</b> (N×N) : toutes les cases sont jouables dès le départ. On gagne en faisant <b>X lignes</b> (rangée, colonne ou diagonale) ou le <b>carton plein</b>, au choix au lancement. Une même run peut valider plusieurs cases.</li>
+    </ul>
+
+    <h2>Modes (Pyramide, Colonnes)</h2>
+    <ul>
+      <li><b>Chemin</b> (par défaut) : seules les cases autour du <b>dernier</b> défi validé sont jouables. Les autres cases déjà vues restent affichées avec un 🔒.</li>
+      <li><b>Libre</b> : toutes les cases révélées restent jouables.</li>
+    </ul>
+
+    <h2>Jouer seul</h2>
+    <p>« Grille en solo » : ta progression est gardée dans le navigateur, et tu peux l'exporter. « Tout révéler » montre
+      les cases cachées sans changer la progression (en solo seulement).</p>
+
+    <h2>Jouer à plusieurs (jusqu'à 4)</h2>
+    <ul>
+      <li>L'hôte ouvre un salon de grille et donne le code. Les autres le rejoignent avec « Rejoindre un salon ».</li>
+      <li>L'hôte répartit les joueurs en <b>équipes</b>. Une équipe joue en <b>coop</b> : une seule progression, chaque membre peut valider.
+        Tous dans la même équipe = coop totale ; chacun dans son équipe = chacun pour soi ; ou 2 contre 2.</li>
+      <li><b>Course</b> : chaque équipe a sa propre progression, la première qui finit gagne. Grille <b>commune</b>, ou <b>chacun sa grille</b>
+        (chacun son jeu) : alors toutes les grilles doivent avoir le même type et la même taille.
+        Tu vois seulement l'<b>avancement</b> des autres équipes, pas leurs défis.</li>
+      <li><b>Lockout</b> (Bingo, grille commune) : une seule grille partagée. Une case prise par une équipe est à sa couleur et
+        bloquée pour les autres. Gagne la première équipe à faire X lignes avec ses cases. Si plus personne ne peut en faire, l'équipe
+        qui a le plus de cases gagne (égalité possible).</li>
+      <li>Si la partie s'éternise, l'hôte peut la <b>terminer</b> : l'équipe qui a réussi le plus de défis gagne.</li>
+      <li>On peut annuler la dernière validation de son équipe (ou décocher une case au Bingo) tant que la partie n'est pas finie.</li>
+      <li>La partie peut être exportée, puis reprise dans un nouveau salon : l'hôte replace les joueurs dans les équipes.</li>
+    </ul>
+    <p>Les grilles se créent dans l'<a href="editeur.html?grille=1">éditeur</a> (onglet « Grille »). Les grilles du prototype Python s'ouvrent telles quelles.</p>
   </main>
 </body>
 </html>

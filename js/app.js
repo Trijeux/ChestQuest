@@ -1,8 +1,10 @@
-// Accueil, configuration, salon en ligne et pilotage de la partie.
-import { $, el, telecharger, choisirJSON, chargerDonnee, LISTES_DEMO, toast } from "./commun.js";
+// Accueil, configuration, salon en ligne et pilotage de la partie d'échecs.
+// Les grilles (Pyramide, Colonnes, Bingo) sont dans app_grille.js.
+import { $, el, telecharger, choisirJSON, chargerDonnee, LISTES_DEMO, toast, pseudo } from "./commun.js";
 import { Partie, Refus, ACTIONS, COULEURS, autre, verifierListe } from "./moteur.js";
-import { Connexion, nouveauCode, codeValide } from "./reseau.js";
+import { Connexion, nouveauCode, codeValide, nouvelId } from "./reseau.js";
 import { VueJeu } from "./jeu.js";
+import { initGrilles, arreterGrille, configGrille, reprendreHoteGrille, prendreInvite, sauvegardeSolo, reprendreSolo, oublierSolo } from "./app_grille.js";
 
 const CLE_SESSION = "chestquest_session";
 const app = $("#app");
@@ -50,11 +52,15 @@ function ecran(...enfants) {
   app.replaceChildren(...enfants);
 }
 
+initGrilles({ ecran, accueil: () => accueil(), session });
+
 // ==================================================================== accueil
 function accueil() {
   arreterConnexion();
+  arreterGrille();
   Object.assign(E, { mode: null, partie: null, vue: null, code: null, config: null, infoSalon: null, autrePresent: false });
   const s = session();
+  const solo = sauvegardeSolo();
   const champCode = el("input", { class: "code", maxlength: 5, placeholder: "CODE", autocomplete: "off",
     oninput: (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); } });
   const rejoindreClic = () => {
@@ -65,13 +71,18 @@ function accueil() {
   champCode.addEventListener("keydown", (e) => e.key === "Enter" && rejoindreClic());
   ecran(el("div", { class: "accueil" },
     el("h1", {}, "♚︎ ChestQuest"),
-    el("p", { class: "accroche" }, "Les échecs en temps réel : chaque pièce se déplace en réussissant un défi gaming. Plus tu es rapide, plus tu joues. Mange le roi adverse pour gagner."),
+    el("p", { class: "accroche" }, "Des défis gaming en temps réel : les échecs, où chaque pièce se déplace en réussissant un défi, et les grilles (Pyramide, Colonnes, Bingo), seul ou jusqu'à 4 joueurs."),
     s && el("div", { class: "carte-accueil reprise" },
       el("h2", {}, "Reprendre"),
-      el("p", {}, `Salon ${s.code} (${s.role === "hote" ? "hôte" : "invité"})`),
+      el("p", {}, `Salon ${s.genre === "grille" ? "de grille " : ""}${s.code} (${s.role === "hote" ? "hôte" : "invité"})`),
       el("div", { class: "rangee" },
-        el("button", { class: "gros", onclick: () => (s.role === "hote" ? reprendreHote(s.code) : rejoindre(s.code)) }, "▶ Reprendre"),
+        el("button", { class: "gros", onclick: () => {
+          if (s.role !== "hote") rejoindre(s.code, true);
+          else if (s.genre === "grille") reprendreHoteGrille(s.code);
+          else reprendreHote(s.code);
+        } }, "▶ Reprendre"),
         el("button", { class: "discret", onclick: () => { session(null); accueil(); } }, "Oublier"))),
+    el("h2", { class: "titre-section" }, "♚︎ Échecs à défis", el("span", { class: "gris petit" }, " · 2 joueurs · mange le roi adverse pour gagner")),
     el("div", { class: "cartes-accueil" },
       el("div", { class: "carte-accueil" },
         el("h2", {}, "Créer un salon"),
@@ -79,14 +90,30 @@ function accueil() {
         el("button", { class: "gros", onclick: () => configurer("hote") }, "Créer")),
       el("div", { class: "carte-accueil" },
         el("h2", {}, "Rejoindre un salon"),
-        el("p", {}, "Entre le code donné par l'hôte."),
+        el("p", {}, "Entre le code donné par l'hôte (échecs ou grille)."),
         el("div", { class: "rangee" }, champCode, el("button", { class: "gros", onclick: rejoindreClic }, "Rejoindre"))),
       el("div", { class: "carte-accueil" },
         el("h2", {}, "Partie locale"),
         el("p", {}, "Les deux joueurs sur le même écran (pratique pour tester)."),
         el("button", { class: "gros", onclick: () => configurer("local") }, "Jouer en local"))),
+    el("h2", { class: "titre-section" }, "▦ Grilles de défis", el("span", { class: "gris petit" }, " · Pyramide, Colonnes, Bingo · seul ou jusqu'à 4, en équipes")),
+    el("div", { class: "cartes-accueil" },
+      solo && el("div", { class: "carte-accueil reprise" },
+        el("h2", {}, "Ma grille solo"),
+        el("p", {}, `${solo.grille(solo.equipes[0].id).nom} — ${solo.avancement(solo.equipes[0].id)}${solo.gagnant ? " · terminée" : ""}`),
+        el("div", { class: "rangee" },
+          el("button", { class: "gros", onclick: reprendreSolo }, "▶ Continuer"),
+          el("button", { class: "discret", onclick: () => { if (confirm("Effacer la progression de ta grille solo ?")) { oublierSolo(); accueil(); } } }, "Effacer"))),
+      el("div", { class: "carte-accueil" },
+        el("h2", {}, "Grille en solo"),
+        el("p", {}, "Une grille tout seul. Ta progression est gardée dans ce navigateur."),
+        el("button", { class: "gros", onclick: () => configGrille("solo") }, "Jouer une grille")),
+      el("div", { class: "carte-accueil" },
+        el("h2", {}, "Salon de grille"),
+        el("p", {}, "Course, coop ou lockout (bingo), jusqu'à 4 joueurs. Grille commune ou chacun son jeu. Pour rejoindre : le même champ « Rejoindre » des échecs."),
+        el("button", { class: "gros", onclick: () => configGrille("hote") }, "Ouvrir un salon de grille"))),
     el("p", { class: "gris centre-texte" },
-      el("a", { href: "editeur.html" }, "✏️ Créer ou modifier une liste de défis"), " · ",
+      el("a", { href: "editeur.html" }, "✏️ Créer ou modifier une liste de défis ou une grille"), " · ",
       el("a", { href: "regles.html" }, "📖 Règles"))));
 }
 
@@ -276,7 +303,7 @@ function creerSalon(cfg, essai = 0) {
       toast(texte, "erreur");
       if (!E.partie) accueil();
     },
-  });
+  }, { max: 1 });
   session({ code: E.code, role: "hote" });
   ecranSalonHote();
 }
@@ -314,6 +341,10 @@ function messageHote(m) {
   } else if (m.t === "reprise") {
     if (E.partie || E.config) return; // simple reconnexion : on garde ce qu'on a
     const memo = m.memo;
+    if (memo?.genre === "grille") {
+      arreterConnexion();
+      return reprendreHoteGrille(E.code);
+    }
     if (memo?.t === "etat") {
       E.partie = Partie.depuisDict(memo.etat);
       E.couleurHote = autre(memo.couleurInvite);
@@ -400,26 +431,38 @@ function ecranSalonHote() {
 }
 
 // ==================================================================== invité
-function rejoindre(code) {
+function rejoindre(code, reprise = false) {
   arreterConnexion();
+  arreterGrille();
+  const s = session();
   E.mode = "invite";
   E.code = code;
   E.partie = null;
   E.vue = null;
   E.infoSalon = null;
+  // « Reprendre » : même id qu'avant, on retrouve sa place. Sinon un nouvel id
+  // (deux onglets du même navigateur = deux joueurs, pratique avec ?test=1).
+  E.monId = reprise && s?.code === code && s.role === "invite" && s.id ? s.id : nouvelId();
   E.cx = new Connexion(code, "invite", false, {
     message: messageInvite,
     etat: etatConnexion,
     erreur: (texte) => { toast(texte, "erreur"); session(null); accueil(); },
-  });
-  session({ code, role: "invite" });
+  }, { id: E.monId });
+  session({ code, role: "invite", id: E.monId, genre: s?.code === code ? s.genre : undefined });
   ecranSalonInvite();
 }
 
 function messageInvite(m) {
+  if (m.genre === "grille") {
+    // Salon de grille : app_grille.js prend la connexion.
+    const cx = E.cx;
+    E.cx = null;
+    E.mode = null;
+    return prendreInvite(cx, E.code, E.monId, m, E.autrePresent);
+  }
   if (m.t === "presence") {
     E.autrePresent = m.autre;
-    if (m.autre) E.cx.envoyer({ t: "bonjour" });
+    if (m.autre) E.cx.envoyer({ t: "bonjour", nom: pseudo() });
     if (E.vue) E.vue.connexion(m.autre ? "Hôte connecté" : "Hôte absent", m.autre);
     else ecranSalonInvite();
   } else if (m.t === "salon") {

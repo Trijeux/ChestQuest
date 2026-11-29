@@ -53,6 +53,21 @@ export const LISTES_DEMO = [
   { fichier: "demo_2.json", nom: "Démo ChestQuest 2 (Jeu test B)" },
 ];
 
+export const GRILLES_DEMO = [
+  { fichier: "grilles/demo_pyramide.json", nom: "Démo Pyramide (base de 8)" },
+  { fichier: "grilles/demo_colonnes.json", nom: "Démo Colonnes (9 × 9)" },
+  { fichier: "grilles/demo_bingo.json", nom: "Démo Bingo (5 × 5)" },
+];
+
+/** Nom du joueur (salons de grille), gardé dans le navigateur. */
+export function pseudo(valeur) {
+  try {
+    if (valeur === undefined) return localStorage.getItem("chestquest_pseudo") || "";
+    localStorage.setItem("chestquest_pseudo", String(valeur).trim().slice(0, 24));
+  } catch { /* stockage bloqué */ }
+  return String(valeur ?? "");
+}
+
 let zoneToasts;
 export function toast(texte, genre = "info") {
   if (!zoneToasts) zoneToasts = document.body.appendChild(el("div", { class: "toasts" }));

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Test des salons de grille (mode test, sans serveur)</title>
+<style>body{margin:0;background:#000;color:#0f0;font:12px monospace} iframe{width:1300px;height:800px;border:0;display:block}</style>
+</head>
+<body>
+<pre id="sortie">en cours…</pre>
+<iframe id="A"></iframe>
+<iframe id="B"></iframe>
+<iframe id="C"></iframe>
+<script type="module">
+// Hôte (A) + 2 invités (B, C) dans trois iframes, reliés par le mode test (?test=1).
+const sortie = [];
+const log = (t) => { sortie.push(t); document.getElementById("sortie").textContent = sortie.join("\n"); };
+const ok = (c, m) => { if (!c) throw new Error("ÉCHEC : " + m); };
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const A = document.getElementById("A"), B = document.getElementById("B"), C = document.getElementById("C");
+const doc = (f) => f.contentDocument;
+async function attendre(f, test, quoi, ms = 6000) {
+  for (let t = 0; t < ms; t += 50) { try { const r = test(doc(f)); if (r) return r; } catch { /* page en chargement */ } await pause(50); }
+  throw new Error("ÉCHEC : attente de " + quoi + " | page : " + (doc(f)?.body?.innerText || "").slice(0, 400));
+}
+const bouton = (f, texte) => [...doc(f).querySelectorAll("button")].find((b) => b.textContent.includes(texte));
+const charger = (f, url) => new Promise((r) => { f.onload = r; f.src = url; });
+const cellule = (f, id) => doc(f).querySelector(`.cellule[data-id="${id}"]`);
+const etat = (f, id) => cellule(f, id)?.className || "";
+async function valider(f, id) {
+  cellule(f, id).click();
+  (await attendre(f, () => bouton(f, "Défi réussi"), `bouton réussi (${id})`)).click();
+}
+const salonOuvert = (code) => localStorage.getItem("chestquest_test_salon_" + code) !== null;
+
+try {
+  localStorage.clear();
+  localStorage.setItem("chestquest_pseudo", "Hote");
+  // ---------------- 1. bingo lockout à 3 : A seul, B + C en équipe
+  await charger(A, "../index.html?test=1");
+  (await attendre(A, () => bouton(A, "Ouvrir un salon de grille"), "accueil")).click();
+  await attendre(A, () => bouton(A, "Créer le salon"), "config");
+  const sel = doc(A).querySelector("fieldset select");
+  sel.value = "grilles/demo_bingo.json"; sel.dispatchEvent(new Event("change"));
+  await attendre(A, (d) => d.body.textContent.includes("Bingo 5×5"), "grille bingo choisie");
+  const lockout = [...doc(A).querySelectorAll('input[type="checkbox"]')].find((x) => x.parentElement.textContent.includes("LOCKOUT"));
+  lockout.click();
+  bouton(A, "Créer le salon").click();
+  const code = (await attendre(A, (d) => d.querySelector(".grand-code"), "code")).textContent;
+  await attendre(A, () => salonOuvert(code), "salon ouvert");
+  log("salon de grille créé : " + code);
+  ok(bouton(A, "Lancer la partie").disabled, "lancer désactivé sans invité");
+  localStorage.setItem("chestquest_pseudo", "Bob");
+  await charger(B, `../index.html?test=1&salon=${code}`);
+  await attendre(B, (d) => d.body.textContent.includes("Joueurs et équipes"), "salon de grille chez B");
+  localStorage.setItem("chestquest_pseudo", "Cleo");
+  await charger(C, `../index.html?test=1&salon=${code}`);
+  await attendre(A, (d) => d.body.textContent.includes("Cleo") && d.body.textContent.includes("Bob"), "3 joueurs chez l'hôte");
+  await attendre(A, () => !bouton(A, "Lancer la partie").disabled, "lancer activé");
+  // équipes : Hote = Rouge, Bob et Cleo = Bleue
+  const choix = [...doc(A).querySelectorAll(".table-joueurs select")];
+  ok(choix.length === 3, "3 lignes de joueurs");
+  choix[2].value = "2"; choix[2].dispatchEvent(new Event("change"));
+  await attendre(C, (d) => [...d.querySelectorAll(".etat-salon li")].filter((li) => li.textContent.includes("équipe Bleue")).length === 2, "équipes vues par C");
+  log("3 joueurs, équipes Rouge (Hote) / Bleue (Bob + Cleo)");
+  bouton(A, "Lancer la partie").click();
+  for (const f of [A, B, C]) await attendre(f, (d) => d.querySelector(".grille-cases .cellule"), "grille affichée");
+  ok(doc(B).body.textContent.includes("LOCKOUT"), "lockout affiché");
+  // Bob prend L1C1 : bloqué pour l'hôte, à l'équipe de Cleo
+  await valider(B, "L1C1");
+  await attendre(A, () => etat(A, "L1C1").includes("pris"), "case prise vue par l'hôte");
+  await attendre(C, () => etat(C, "L1C1").includes("valide"), "case de l'équipe vue par Cleo");
+  ok(!bouton(A, "Défi réussi") || (cellule(A, "L1C1").click(), true), "clic sur une case prise");
+  await pause(100);
+  ok(!bouton(A, "Défi réussi"), "pas de bouton réussi sur une case prise");
+  log("lockout : case prise par Bob, bloquée pour l'hôte");
+  // l'équipe Bleue fait la ligne du bas (Cleo et Bob)
+  await valider(C, "L1C2"); await valider(B, "L1C3"); await valider(C, "L1C4");
+  await attendre(A, () => etat(A, "L1C4").includes("pris"), "L1C4 prise");
+  await valider(C, "L1C5");
+  for (const f of [A, B, C]) await attendre(f, (d) => d.querySelector(".modale")?.textContent.includes("Victoire de l'équipe Bleue"), "victoire Bleue");
+  log("victoire de l'équipe Bleue vue par les 3");
+
+  // ---------------- 2. pyramide en course, chacun sa grille, reprise de l'hôte
+  localStorage.clear();
+  await charger(B, "about:blank"); await charger(C, "about:blank");
+  localStorage.setItem("chestquest_pseudo", "Hote");
+  await charger(A, "../index.html?test=1");
+  (await attendre(A, () => bouton(A, "Ouvrir un salon de grille"), "accueil 2")).click();
+  await attendre(A, () => bouton(A, "Créer le salon"), "config 2");
+  const commune = [...doc(A).querySelectorAll('input[type="checkbox"]')].find((x) => x.parentElement.textContent.includes("Grille commune"));
+  commune.click();
+  bouton(A, "Créer le salon").click();
+  const code2 = (await attendre(A, (d) => d.querySelector(".grand-code"), "code 2")).textContent;
+  await attendre(A, () => salonOuvert(code2), "salon 2 ouvert");
+  localStorage.setItem("chestquest_pseudo", "Bob");
+  await charger(B, `../index.html?test=1&salon=${code2}`);
+  await attendre(B, () => bouton(B, "Envoyer ma grille"), "choix de grille chez B");
+  await attendre(A, (d) => d.body.textContent.includes("Bob"), "Bob chez l'hôte");
+  ok(bouton(A, "Lancer la partie").disabled, "lancer désactivé sans grille de Bob");
+  // une grille d'un autre type est refusée
+  const selB = doc(B).querySelector("fieldset:last-of-type select");
+  selB.value = "grilles/demo_bingo.json"; selB.dispatchEvent(new Event("change"));
+  await pause(400);
+  bouton(B, "Envoyer ma grille").click();
+  await attendre(B, (d) => d.querySelector(".toasts")?.textContent.includes("Il faut une Pyramide"), "grille refusée");
+  selB.value = "grilles/demo_pyramide.json"; selB.dispatchEvent(new Event("change"));
+  await pause(400);
+  bouton(B, "Envoyer ma grille").click();
+  await attendre(A, () => !bouton(A, "Lancer la partie").disabled, "grille de Bob reçue");
+  bouton(A, "Lancer la partie").click();
+  await attendre(B, (d) => d.querySelector(".grille-cases .cellule"), "pyramide chez Bob");
+  await valider(B, "L1C1");
+  await attendre(A, (d) => d.querySelector(".liste-equipes")?.textContent.includes("1 défi · ligne 1/8"), "avancement de Bob vu par l'hôte");
+  ok(etat(A, "L1C1").includes("disponible"), "course : la case de Bob reste jouable pour l'hôte");
+  ok(!doc(A).querySelector(".historique-grille").textContent.includes("Test 1-1"), "l'hôte ne voit pas le défi de Bob");
+  log("course : chacun sa progression, l'hôte voit juste l'avancement de Bob");
+  // l'hôte recharge la page et reprend
+  localStorage.setItem("chestquest_session", JSON.stringify({ code: code2, role: "hote", genre: "grille", date: Date.now() }));
+  await charger(A, "../index.html");
+  (await attendre(A, () => bouton(A, "Reprendre"), "bouton reprendre")).click();
+  await attendre(A, (d) => d.querySelector(".liste-equipes")?.textContent.includes("1 défi"), "partie reprise par l'hôte");
+  await valider(A, "L1C2");
+  await attendre(B, (d) => d.querySelector(".liste-equipes")?.textContent.includes("Rouge (toi)") || d.querySelector(".liste-equipes")?.textContent.includes("1 défi · ligne 1/8"), "coup de l'hôte après reprise");
+  await attendre(B, (d) => [...d.querySelectorAll(".liste-equipes li")].every((li) => li.textContent.includes("1 défi")), "les deux équipes à 1 défi");
+  log("reprise de l'hôte OK");
+  // fin à la main
+  doc(A).defaultView.confirm = () => true;
+  bouton(A, "Terminer la partie").click();
+  await attendre(B, (d) => d.querySelector(".modale")?.textContent.includes("Égalité"), "fin à la main : égalité");
+  log("terminer à la main OK (égalité)");
+  log("TOUS LES TESTS EN LIGNE DES GRILLES OK");
+} catch (e) {
+  log(String(e.stack || e));
+}
+</script>
+</body>
+</html>

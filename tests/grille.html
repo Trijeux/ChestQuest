@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Tests des grilles ChestQuest</title></head>
+<body>
+<h1>Tests des grilles (Pyramide, Colonnes, Bingo)</h1>
+<pre id="sortie">en cours…</pre>
+<script type="module">
+import { Grille, PartieGrille, verifierGrille, idCase, ACTIONS_GRILLE } from "../js/grille.js";
+
+const sortie = [];
+const log = (t) => sortie.push(t);
+const ok = (cond, msg) => { if (!cond) throw new Error("ÉCHEC : " + msg); };
+const refuse = (f, msg) => { try { f(); } catch { return; } throw new Error("ÉCHEC (aurait dû être refusé) : " + msg); };
+const charger = async (n) => (await fetch(`../donnees/grilles/${n}`)).json();
+
+try {
+  const PYR = await charger("demo_pyramide.json");
+  const COL = await charger("demo_colonnes.json");
+  const BIN = await charger("demo_bingo.json");
+
+  // ------------------------------------------------ géométrie (comme arbre.py)
+  const p8 = new Grille(PYR);
+  ok(Object.keys(p8.defis).length === 36, "pyramide base 8 = 36 cases");
+  ok(p8.suivants("L1C2").join() === "L1C1,L1C3,L2C1,L2C2", "pyramide : voisins de L1C2");
+  ok(p8.precedents("L2C1").join() === "L2C2,L1C1,L1C2", "pyramide : précédents de L2C1");
+  ok(p8.estSommet("L8C1") && !p8.estSommet("L7C1"), "sommet de la pyramide");
+  const c9 = new Grille(COL);
+  ok(Object.keys(c9.defis).length === 81, "colonnes 9x9 = 81 cases");
+  ok(c9.suivants("L1C1").join() === "L1C2,L2C1", "colonnes : voisins de L1C1");
+  const b5 = new Grille(BIN);
+  ok(b5.lignesBingo().length === 12, "bingo 5x5 = 12 lignes");
+  ok(b5.estBase("L3C3") && !b5.estSommet("L5C5"), "bingo : tout est en bas, pas de sommet");
+  ok(!JSON.stringify(verifierGrille(BIN)).includes('"bonus"'), "pas de champ bonus");
+  const avecBonus = JSON.parse(JSON.stringify(BIN));
+  avecBonus.defis[0].bonus = ["ancien bonus"];
+  ok(!JSON.stringify(verifierGrille(avecBonus)).includes("ancien bonus"), "un ancien bonus est ignoré");
+  refuse(() => verifierGrille({ format: "chestquest_defis" }), "une liste d'échecs n'est pas une grille");
+  // redimensionner garde le contenu par position
+  const r = new Grille(PYR);
+  ok(r.casesPerduesSi({ base: 7 }) === 8, "base 8 → 7 : 8 cases perdues");
+  r.redimensionner({ base: 7 });
+  ok(Object.keys(r.defis).length === 28 && r.defis.L1C1.titre === p8.defis.L1C1.titre, "redimensionner garde les cases");
+  log("géométrie OK");
+
+  // ------------------------------------------------ solo pyramide, mode chemin
+  const solo = (g, opts = {}) => new PartieGrille({ grilles: { 1: g }, equipes: [{ id: "1", joueurs: ["s"] }], joueurs: { s: { nom: "Moi", equipe: "1" } }, ...opts });
+  let p = solo(PYR);
+  ok(p.etat("1", "L1C1") === "disponible" && p.etat("1", "L2C1") === "cache", "départ : la base est jouable");
+  refuse(() => p.valider("s", "L2C1"), "case cachée");
+  p.valider("s", "L1C3");
+  ok(p.etat("1", "L1C1") === "verrouille", "chemin : L1C1 n'est plus jouable");
+  ok(p.etat("1", "L2C2") === "disponible" && p.etat("1", "L2C3") === "disponible", "chemin : les 2 du dessus");
+  p.valider("s", "L2C3");
+  p.annuler("s");
+  ok(p.dernier("1") === "L1C3", "annuler la dernière validation");
+  // monter tout droit jusqu'au sommet
+  p = solo(PYR);
+  for (let l = 0; l < 8; l++) p.valider("s", idCase(0, l));
+  ok(p.gagnant?.[0] === "1" && p.fin === "objectif", "sommet atteint = grille finie");
+  ok(p.texteGagnant() === "Grille terminée !", "texte solo");
+  p.annuler("s");
+  ok(!p.gagnant, "solo : annuler après la fin rouvre la grille");
+  // mode libre
+  p = solo(PYR, { mode: "libre" });
+  p.valider("s", "L1C1"); p.valider("s", "L1C5");
+  ok(p.disponible("1", "L1C2") && p.disponible("1", "L2C1"), "libre : tout ce qui est révélé reste jouable");
+  const q = PartieGrille.depuisDict(JSON.parse(JSON.stringify(p.versDict())));
+  ok(JSON.stringify(q.versDict()) === JSON.stringify(p.versDict()), "sauvegarde / chargement");
+  log("solo pyramide OK");
+
+  // ------------------------------------------------ bingo solo
+  p = solo(BIN, { objectif: "lignes", lignes_requises: 2 });
+  for (let c = 0; c < 5; c++) p.valider("s", idCase(c, 0));
+  ok(!p.gagnant && p.lignesDe("1") === 1, "1 ligne sur 2");
+  p.annuler("s", "L1C3");
+  ok(p.lignesDe("1") === 0 && p.historique["1"].length === 4, "décocher une case");
+  p.valider("s", "L1C3");
+  for (let l = 1; l < 5; l++) p.valider("s", idCase(0, l));
+  ok(p.gagnant?.[0] === "1", "2 lignes = gagné");
+  p = solo(BIN, { objectif: "carton" });
+  for (const id of new Grille(BIN).ids()) p.valider("s", id);
+  ok(p.gagnant, "carton plein");
+  log("bingo solo OK");
+
+  // ------------------------------------------------ course à 2 équipes (coop dans l'équipe)
+  const joueurs = { a: { nom: "A", equipe: "1" }, b: { nom: "B", equipe: "1" }, c: { nom: "C", equipe: "2" } };
+  const equipes = [{ id: "1", joueurs: ["a", "b"] }, { id: "2", joueurs: ["c"] }];
+  p = new PartieGrille({ grilles: { 1: COL, 2: COL }, equipes, joueurs, commune: true });
+  p.valider("a", "L1C1");
+  ok(p.etat("2", "L1C1") === "disponible", "course : chaque équipe a sa progression");
+  ACTIONS_GRILLE.valider(p, "b", "L2C1");
+  ok(p.dernier("1") === "L2C1", "coop : un autre membre continue le chemin");
+  refuse(() => p.valider("z", "L1C1"), "un spectateur ne joue pas");
+  ok(p.avancement("1") === "2 défis · ligne 2/9", `avancement : ${p.avancement("1")}`);
+  for (let l = 2; l < 9; l++) p.valider("a", idCase(0, l));
+  ok(p.gagnant?.join() === "1", "l'équipe 1 gagne la course");
+  refuse(() => p.valider("c", "L1C1"), "plus de validation après la fin");
+  refuse(() => p.annuler("a"), "pas d'annulation après la fin à plusieurs");
+  // fin à la main
+  p = new PartieGrille({ grilles: { 1: COL, 2: COL }, equipes, joueurs, commune: true });
+  p.valider("c", "L1C1"); p.valider("c", "L1C2"); p.valider("a", "L1C5");
+  p.terminer();
+  ok(p.gagnant.join() === "2" && p.fin === "manuel", "terminer : le plus de défis gagne");
+  // grilles différentes : même type et même taille
+  const autre = JSON.parse(JSON.stringify(COL)); autre.nom = "Autre"; autre.defis[0].titre = "Différent";
+  p = new PartieGrille({ grilles: { 1: COL, 2: autre }, equipes, joueurs });
+  ok(p.grille("2").defis.L1C1.titre === "Différent", "chaque équipe sa grille");
+  refuse(() => new PartieGrille({ grilles: { 1: COL, 2: PYR }, equipes, joueurs }), "grilles de types différents");
+  const petite = JSON.parse(JSON.stringify(COL)); petite.hauteur = 8;
+  refuse(() => new PartieGrille({ grilles: { 1: COL, 2: petite }, equipes, joueurs }), "grilles de tailles différentes");
+  log("course OK");
+
+  // ------------------------------------------------ lockout (bingo)
+  const j2 = { a: { nom: "A", equipe: "1" }, c: { nom: "C", equipe: "2" } };
+  const e2 = [{ id: "1", joueurs: ["a"] }, { id: "2", joueurs: ["c"] }];
+  p = new PartieGrille({ grilles: { 1: BIN, 2: BIN }, equipes: e2, joueurs: j2, commune: true, lockout: true, objectif: "carton", lignes_requises: 1 });
+  ok(p.lockout && p.objectif === "lignes", "lockout : objectif en lignes (pas de carton)");
+  p.valider("a", "L1C1");
+  ok(p.etat("2", "L1C1") === "pris" && p.proprietaire("L1C1") === "1", "case prise par l'équipe 1");
+  refuse(() => p.valider("c", "L1C1"), "case déjà prise");
+  for (let c = 1; c < 5; c++) p.valider("a", idCase(c, 0));
+  ok(p.gagnant?.join() === "1", "lockout : première ligne gagne");
+  // personne ne peut plus faire de ligne → le plus de cases gagne (morpion nul sur un bingo 3x3)
+  const B3 = { ...BIN, taille: 3 };
+  p = new PartieGrille({ grilles: { 1: B3, 2: B3 }, equipes: e2, joueurs: j2, commune: true, lockout: true, lignes_requises: 1 });
+  const tour = [["a", "L1C1"], ["c", "L1C2"], ["a", "L1C3"], ["c", "L2C2"], ["a", "L2C1"], ["c", "L2C3"], ["a", "L3C2"], ["c", "L3C1"], ["a", "L3C3"]];
+  for (const [j, id] of tour) { if (p.gagnant) break; p.valider(j, id); }
+  ok(p.gagnant && p.fin === "bloque", `lockout bloqué → aux points (fin=${p.fin}, gagnant=${p.gagnant})`);
+  log(`lockout OK (fin bloquée : ${p.texteGagnant()})`);
+  // une seule équipe : pas de lockout
+  p = new PartieGrille({ grilles: { 1: BIN }, equipes: [{ id: "1", joueurs: ["a"] }], joueurs: { a: j2.a }, commune: true, lockout: true });
+  ok(!p.lockout, "lockout à une équipe = coop");
+  // placerJoueurs (reprise dans un nouveau salon)
+  p = new PartieGrille({ grilles: { 1: BIN, 2: BIN }, equipes: e2, joueurs: j2, commune: true, lockout: true });
+  p.valider("a", "L1C1");
+  const r2 = PartieGrille.depuisDict(p.versDict());
+  r2.placerJoueurs({ X: { nom: "Nouveau", equipe: "1" }, Y: { nom: "Autre", equipe: "2" } });
+  r2.valider("X", "L1C2");
+  ok(r2.historique["1"].length === 2 && r2.proprietaire("L1C1") === "1", "reprise avec de nouveaux joueurs");
+  log("TOUS LES TESTS DES GRILLES OK");
+} catch (e) {
+  log(String(e.stack || e));
+}
+document.getElementById("sortie").textContent = sortie.join("\n");
+</script>
+</body>
+</html>

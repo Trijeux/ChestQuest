@@ -47,7 +47,7 @@ button.ok { background: #2d6a43; }
 button.ok:hover:not(:disabled) { background: #378253; }
 button.ko { background: #6a2d2d; }
 button.ko:hover { background: #823737; }
-select, input[type=text], input:not([type]), textarea {
+select, input[type=text], input[type=number], input:not([type]), textarea {
   background: #10131a;
   border: 1px solid var(--bord);
   border-radius: 6px;
@@ -214,3 +214,59 @@ legend { color: var(--gris); padding: 0 6px; }
 .regles table { border-collapse: collapse; }
 .regles td, .regles th { border: 1px solid var(--bord); padding: 4px 10px; }
 .colonne { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------------------------------------------------------------- grilles (Pyramide, Colonnes, Bingo) */
+.titre-section { margin: 26px 0 10px; font-size: 22px; }
+.jeu-grille {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px);
+  gap: 10px; padding: 8px; align-items: start;
+}
+.centre-grille { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.defilement-grille {
+  overflow: auto; max-height: calc(100vh - 120px); padding: 14px;
+  background: #0d0e12; border-radius: 10px; display: flex;
+}
+.grille-cases { position: relative; margin: auto; flex: none; user-select: none; }
+.cellule {
+  position: absolute; width: var(--cg); height: var(--cg);
+  background: #252a35; border: 2px solid #5d6880; border-radius: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 4px; text-align: center; cursor: pointer; overflow: hidden; color: #e8ecf4;
+}
+.cellule .titre-case { font-weight: 700; font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
+.cellule .jeu-case { position: absolute; bottom: 3px; left: 3px; right: 3px; font-size: 10px; font-style: italic; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cellule .coin { position: absolute; top: 2px; right: 4px; font-size: 12px; font-weight: 800; }
+.cellule .marque-sommet { position: absolute; top: 2px; left: 5px; font-size: 13px; color: #7fe0a0; }
+.cellule .icone-cachee { font-size: calc(var(--cg) * .3); }
+.cellule.disponible { border-color: #d7deea; background: #262b36; color: #fff; box-shadow: 0 0 0 1px #d7deea55; }
+.cellule.disponible:hover { background: #313849; }
+.cellule.valide { background: #b4352a; border: 3px solid #63f2d2; color: #fff; box-shadow: 0 0 0 3px #2a8f7a; }
+.cellule.valide .coin { color: #63f2d2; }
+.cellule.pris { border-color: #00000066; color: #ffffffcc; opacity: .7; cursor: not-allowed; }
+.cellule.verrouille { background: #1b1d23; border-color: #3c3f48; color: #7d808a; }
+.cellule.cache { background: #141519; border-color: #2c2e35; color: #3e4048; }
+.cellule.sommet.cache, .cellule.sommet.verrouille { background: #16301f; border-color: #2f5f3e; color: #4f9a68; }
+.cellule.normal { cursor: pointer; }
+.cellule.vide-edit { border-style: dashed; color: var(--gris); }
+.cellule.ligne-faite { border-color: var(--or) !important; border-width: 4px; }
+.cellule.selection { border-color: #6cc0ff !important; border-width: 4px; }
+.pastille { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; }
+.liste-equipes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.liste-equipes li { display: flex; gap: 8px; align-items: baseline; background: var(--carte); border-radius: 8px; padding: 6px 8px; }
+.liste-equipes li.moi { outline: 1px solid var(--bleu); }
+.historique-grille { margin: 4px 0; padding-left: 26px; max-height: 220px; overflow-y: auto; font-size: 13px; }
+.table-joueurs { border-collapse: collapse; text-align: left; margin: 0 auto; }
+.table-joueurs td { padding: 4px 8px; }
+@media (max-width: 1000px) {
+  .jeu-grille { grid-template-columns: 1fr; }
+  .defilement-grille { max-height: none; }
+}
+
+/* ---------------------------------------------------------------- éditeur de grilles */
+.bascule-editeur { display: flex; gap: 4px; }
+.bascule-editeur button { background: var(--panneau); }
+.bascule-editeur button.actif { background: #3a5bd9; }
+.editeur-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 12px; align-items: start; }
+.editeur-grille .panneau { position: sticky; top: 64px; }
+.editeur-grille .defilement-grille { max-height: calc(100vh - 140px); }
+@media (max-width: 1000px) { .editeur-grille { grid-template-columns: 1fr; } }

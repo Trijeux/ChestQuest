@@ -1,21 +1,26 @@
 # ChestQuest
 
-Les échecs en temps réel à 2 joueurs : chaque pièce se déplace en réussissant un défi gaming. On gagne en mangeant le roi adverse. Les règles sont dans `regles.html`.
+Les échecs en temps réel à 2 joueurs : chaque pièce se déplace en réussissant un défi gaming. On gagne en mangeant le roi adverse.
+Et les grilles de défis (Pyramide, Colonnes, Bingo), seul ou jusqu'à 4 joueurs en équipes (course, coop, lockout).
+Les règles sont dans `regles.html`.
 
 ## Fichiers
 - `index.html` + `js/app.js` : accueil, création et jonction d'un salon, partie locale.
 - `js/moteur.js` : les règles. Même format de données que le prototype Python : les sauvegardes sont compatibles.
 - `js/jeu.js` : l'écran de jeu.
 - `js/reseau.js` : connexion au serveur de salons. Il contient aussi le **mode test** (`?test=1`).
-- `editeur.html` + `js/editeur.js` : l'éditeur de listes de défis.
+- `js/grille.js` : les règles des grilles (port de `arbre.py`, même format de fichier) + équipes, course, lockout.
+- `js/app_grille.js` : solo, salons de grille, équipes. `js/vue_grille.js` : l'écran de jeu des grilles.
+- `editeur.html` + `js/editeur.js` : l'éditeur de listes de défis ; `js/editeur_grille.js` : l'éditeur de grilles.
 - `donnees/` : listes de démo et malus / aides génériques. **Ne pas modifier `demo.json` ni `demo_2.json`.**
+- `donnees/grilles/` : démos des grilles (copies des démos Python, sans le champ bonus). Ne pas les modifier non plus.
 - `worker/` : le serveur de salons (Cloudflare Worker + Durable Object).
-- `tests/` : pages de test (`moteur.html`, `vue.html`, `enligne.html`).
+- `tests/` : pages de test (`moteur.html`, `vue.html`, `enligne.html`, `grille.html`, `enligne_grille.html`).
 
 ## Tester en local
 1. Lance **Lancer_local.bat**. Il démarre un petit serveur Python et ouvre http://localhost:8000. Ouvrir `index.html` directement ne marche pas, à cause des modules JavaScript.
 2. « Partie locale » : les deux joueurs jouent sur le même écran.
-3. Mode en ligne **sans serveur** : ouvre http://localhost:8000/?test=1 dans deux onglets du même navigateur. Crée le salon dans le premier, puis rejoins-le avec son code dans le second.
+3. Mode en ligne **sans serveur** : ouvre http://localhost:8000/?test=1 dans deux onglets du même navigateur (jusqu'à 4 pour une grille). Crée le salon dans le premier, puis rejoins-le avec son code dans les autres.
 
 ## Mettre en ligne
 
