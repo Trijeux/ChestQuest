@@ -584,8 +584,68 @@ export class Partie {
   }
 }
 
-/** Les actions qu'un joueur peut faire (l'invité les envoie à l'hôte, qui les exécute). */
+// ---------------------------------------------------------------- retour en arrière
+/** Actions sur un défi qu'on peut annuler (déplacements, prises et gels sont définitifs).
+ *  Valeur = clé de « même action » : raté et abandon ont les mêmes effets. */
+export const ACTIONS_DEFI = { valider: "valider", abandonner: "echec", rater: "echec", relancer: "relancer",
+  appliquerMalus: "appliquerMalus", utiliserBonus: "utiliserBonus" };
+const LIBELLES = { valider: "défi {t} validé", abandonner: "défi {t} abandonné", rater: "défi {t} raté",
+  relancer: "défi {t} relancé", appliquerMalus: "malus posé sur le défi {t}", utiliserBonus: "bonus posé sur le défi {t}" };
+
+/** Texte de l'action annulable, ex. « défi Pion validé ». */
+export function libelleAnnulation(A) { return LIBELLES[A.nom].replace("{t}", NOMS[A.args[0]] || "?"); }
+
+/** JSON aux clés triées : deux états égaux donnent le même texte, quel que soit l'ordre des clés. */
+function stable(o) {
+  if (Array.isArray(o)) return `[${o.map(stable).join(",")}]`;
+  if (o && typeof o === "object") return `{${Object.keys(o).sort().map((k) => `${JSON.stringify(k)}:${stable(o[k])}`).join(",")}}`;
+  return JSON.stringify(o ?? null);
+}
+// La liste ne change jamais : on ne la copie pas (l'état envoyé en ligne reste léger).
+const etatJoueur = (J) => { const { annulation, liste, ...reste } = J; return copie(reste); };
+
+Object.assign(Partie.prototype, {
+  /** Toutes les actions des joueurs passent par ici : garde de quoi annuler la dernière action
+   *  sur un défi (une seule, celle du joueur). Toute autre action la rend définitive. */
+  jouer(nom, couleur, ...args) {
+    if (nom === "annuler") return this.basculerAnnulation(couleur);
+    const cle = ACTIONS_DEFI[nom];
+    const A = this.j[couleur].annulation;
+    // Refaire la même action juste après l'avoir annulée = la rétablir (même défi tiré, même malus).
+    if (cle && A?.etat === "annule" && A.cle === cle && stable(A.args) === stable(args)
+        && stable(etatJoueur(this.j[couleur])) === stable(A.avant)) {
+      if (this.gagnant) throw new Refus("La partie est finie.");
+      this._remplacerJoueur(couleur, A.apres, { ...A, etat: "fait" });
+      this.log(`${COULEURS[couleur]} : ${libelleAnnulation(A)} de nouveau (même tirage qu'avant l'annulation).`);
+      return;
+    }
+    const avant = etatJoueur(this.j[couleur]);
+    ACTIONS[nom](this, couleur, ...args); // un refus lève une erreur : rien ne change
+    if (cle) this.j[couleur].annulation = { nom, cle, args, avant, apres: etatJoueur(this.j[couleur]), etat: "fait" };
+    else delete this.j[couleur].annulation;
+  },
+
+  /** 1er clic : annule la dernière action du joueur sur un défi ; 2e clic : la rétablit ; etc. */
+  basculerAnnulation(couleur) {
+    if (this.gagnant) throw new Refus("La partie est finie.");
+    const A = this.j[couleur].annulation;
+    if (!A) throw new Refus("Rien à annuler : seule ta dernière action sur un défi peut l'être (pas les déplacements, prises ni gels).");
+    const fait = A.etat === "fait";
+    if (stable(etatJoueur(this.j[couleur])) !== stable(fait ? A.apres : A.avant)) {
+      throw new Refus("Impossible : ta situation a changé depuis (pièce mangée, malus reçu, nouveau défi…).");
+    }
+    this._remplacerJoueur(couleur, fait ? A.avant : A.apres, { ...A, etat: fait ? "annule" : "fait" });
+    this.log(`${COULEURS[couleur]} ont ${fait ? "annulé" : "rétabli"} : ${libelleAnnulation(A)}.`);
+  },
+
+  _remplacerJoueur(couleur, etat, annulation) {
+    this.j[couleur] = { liste: this.j[couleur].liste, ...copie(etat), annulation };
+  },
+});
+
+/** Les actions qu'un joueur peut faire (l'invité les envoie à l'hôte, qui les exécute avec Partie.jouer). */
 export const ACTIONS = {
+  annuler: (p, c) => p.basculerAnnulation(c),
   valider: (p, c, t) => p.valider(c, t),
   abandonner: (p, c, t) => p.abandonner(c, t),
   rater: (p, c, t) => p.rater(c, t),

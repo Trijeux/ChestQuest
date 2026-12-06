@@ -196,6 +196,96 @@ try {
   for (let i = 0; i < 60; i++) vus.add(pg._piocherTexte("n", "malus", 1));
   ok(G.malus["1"].some((t) => vus.has(t)), "liste normale : génériques toujours ajoutés");
 
+  // ------------------------------------------------ retour en arrière (défis seulement)
+  {
+    const S = (q, c) => { const { annulation, liste, ...r } = q.j[c]; return JSON.stringify(r); };
+    const refuse = (f, msg) => { let r = false; try { f(); } catch (e) { r = e instanceof Refus; } ok(r, msg); };
+    let q = new Partie({ b: L, n: L }, true, false, G);
+    refuse(() => q.jouer("annuler", "b"), "rien à annuler au départ");
+    // valider -> annuler -> rétablir -> annuler
+    const avant = S(q, "b"), defiPion = JSON.stringify(q.j.b.defis.pion);
+    q.jouer("valider", "b", "pion");
+    const apres = S(q, "b");
+    ok(q.j.b.a_jouer.length === 1, "valider : coup à jouer");
+    q.jouer("annuler", "b");
+    ok(S(q, "b") === avant && JSON.stringify(q.j.b.defis.pion) === defiPion && !q.j.b.a_jouer.length, "annuler la validation : même défi revient");
+    ok(q.j.b.annulation.etat === "annule" && q.journal.at(-1).includes("annulé"), "état annulé + journal");
+    q.jouer("annuler", "b");
+    ok(S(q, "b") === apres && q.journal.at(-1).includes("rétabli"), "2e clic = rétablir");
+    q.jouer("annuler", "b"); ok(S(q, "b") === avant, "3e clic = annuler de nouveau");
+    // refaire la même action après annulation = même résultat
+    q.jouer("valider", "b", "pion"); ok(S(q, "b") === apres, "revalider = même état");
+    // un déplacement rend la validation définitive
+    const src = q.pieces("b", "pion").find(([r, c]) => q.coupsJouables("b", r, c).length);
+    q.jouer("deplacer", "b", src, q.coupsJouables("b", ...src)[0], "dame");
+    ok(!q.j.b.annulation, "déplacement : plus rien à annuler");
+    refuse(() => q.jouer("annuler", "b"), "déplacement définitif");
+
+    // raté : annuler puis rater/abandonner de nouveau = même défi et même malus
+    for (let i = 0; i < 50; i++) {
+      q = new Partie({ b: L, n: L }, true, false, G);
+      q.jouer("rater", "b", "cavalier");
+      const r1 = S(q, "b");
+      q.jouer("annuler", "b");
+      ok(!q.j.b.malus, "raté annulé : malus retiré");
+      q.jouer(i % 2 ? "abandonner" : "rater", "b", "cavalier");
+      ok(S(q, "b") === r1, "raté refait après annulation : même tirage");
+    }
+    // relance : annuler = relance de nouveau disponible ; relancer de nouveau = même défi
+    q = new Partie({ b: L, n: L }, true, false, G);
+    const d0 = JSON.stringify(q.j.b.defis.cavalier);
+    q.jouer("relancer", "b", "cavalier"); const d1 = JSON.stringify(q.j.b.defis.cavalier);
+    q.jouer("annuler", "b");
+    ok(q.j.b.relance === null && JSON.stringify(q.j.b.defis.cavalier) === d0, "relance annulée : ancien défi + relance dispo");
+    q.jouer("relancer", "b", "cavalier"); ok(JSON.stringify(q.j.b.defis.cavalier) === d1, "relance refaite : même défi");
+    // une autre action entre les deux : tirage normal, plus d'annulation possible de l'ancienne
+    q.jouer("annuler", "b"); q.jouer("valider", "b", "pion");
+    ok(q.j.b.annulation.nom === "valider", "nouvelle action = nouvelle dernière action");
+    // chacun son annulation ; l'adversaire ne touche pas à la mienne
+    q.jouer("valider", "n", "pion");
+    ok(q.j.b.annulation.nom === "valider" && q.j.n.annulation.nom === "valider", "une annulation par joueur");
+    q.jouer("annuler", "n"); ok(q.j.b.a_jouer.length === 1 && !q.j.n.a_jouer.length, "annuler n ne touche pas b");
+    // situation changée par l'adversaire : refus
+    q.jouer("annuler", "b");
+    q._malusCapture("b", "n", "contrainte", 2);
+    refuse(() => q.jouer("annuler", "b"), "situation changée : rétablir refusé");
+    // malus posé : annulable
+    q = new Partie({ b: L, n: L }, true, false, G);
+    q._malusCapture("b", "n", "contrainte", 2);
+    q.jouer("appliquerMalus", "b", "pion"); ok(q.j.b.malus.cible === "pion", "malus posé");
+    q.jouer("annuler", "b"); ok(q.j.b.malus.cible === null, "malus de nouveau à poser");
+    // la liste n'est pas recopiée dans l'annulation ; sauvegarde / chargement
+    ok(!("liste" in q.j.b.annulation.avant) && q.j.b.liste === q.j.b.liste, "liste hors des copies");
+    const q2 = Partie.depuisDict(JSON.parse(JSON.stringify(q.versDict())));
+    q2.jouer("annuler", "b"); ok(q2.j.b.malus.cible === "pion", "annulation gardée dans la sauvegarde");
+
+    // parties au hasard avec des « Annuler » n'importe quand : jamais d'erreur autre qu'un refus
+    let annules = 0;
+    for (let n = 0; n < 150; n++) {
+      const r = new Partie({ b: L, n: L2 }, true, true, G);
+      for (let k = 0; k < 3000 && !r.gagnant; k++) {
+        const c = hasard(["b", "n"]);
+        if (Math.random() < 0.15) { try { r.jouer("annuler", c); annules++; } catch (e) { if (!(e instanceof Refus)) throw e; } continue; }
+        const J = r.j[c], vis = TYPES.filter((t) => r.defiVisible(c, t));
+        try {
+          if (J.choix_gel !== null) { const [a1, a2] = hasard(r.pieces(autre(c))); r.jouer("geler", c, a1, a2); }
+          else if (J.malus && !J.malus.cible && vis.length) r.jouer("appliquerMalus", c, hasard(vis));
+          else if (J.bonus && !J.bonus.cible && vis.length) r.jouer("utiliserBonus", c, hasard(vis));
+          else if (J.a_jouer.length) {
+            const src = r.pieces(c).filter(([a1, a2]) => r.coupsJouables(c, a1, a2).length);
+            if (!src.length) continue;
+            const s0 = hasard(src); r.jouer("deplacer", c, s0, hasard(r.coupsJouables(c, ...s0)), hasard(PROMOTIONS));
+          } else if (vis.length) {
+            const t = hasard(vis), x = Math.random();
+            r.jouer(x < 0.1 ? "rater" : x < 0.2 ? "abandonner" : x < 0.3 ? "relancer" : "valider", c, t);
+          }
+        } catch (e) { if (!(e instanceof Refus)) throw e; }
+        for (const cc of ["b", "n"]) for (const sl of ["malus", "bonus"]) if (r.j[cc][sl]?.cible) ok(r.j[cc].defis[r.j[cc][sl].cible], "annulation : malus/bonus sur un défi absent");
+      }
+    }
+    log(`parties au hasard avec annulations : ${annules} annulations / rétablissements faits`);
+  }
+
   log("TOUS LES TESTS OK");
 } catch (e) {
   log(String(e.stack || e));

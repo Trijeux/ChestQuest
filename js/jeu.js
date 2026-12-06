@@ -1,11 +1,11 @@
 // Écran de jeu : plateau + panneaux des joueurs. Ne modifie jamais la partie lui-même :
 // chaque action passe par options.agir(nom, args) (exécutée localement ou envoyée à l'hôte).
 import { el } from "./commun.js";
-import { TYPES, NOMS, NIVEAU, SYMBOLES, COULEURS, PROMOTIONS, SEUIL_SERIE, autre, nomCase, decrireMalus, decrireBonus } from "./moteur.js";
+import { TYPES, NOMS, NIVEAU, SYMBOLES, COULEURS, PROMOTIONS, SEUIL_SERIE, autre, nomCase, decrireMalus, decrireBonus, libelleAnnulation } from "./moteur.js";
 
 const TEXTE = "︎"; // force l'affichage « texte » (pas emoji) des pièces
 const TAGS = { dur: ["PLUS DUR", "rouge"], double: ["DOUBLE DÉFI", "rouge"], facile: ["PLUS FACILE", "vert"] };
-const IMPORTANT = /malus|bonus|gèlent|mange|victoire|pas de chance|dégel|relance/i;
+const IMPORTANT = /malus|bonus|gèlent|mange|victoire|pas de chance|dégel|relance|annulé|rétabli|de nouveau/i;
 
 const glyphe = (t) => SYMBOLES[t] + TEXTE;
 
@@ -251,6 +251,14 @@ export class VueJeu {
       parts.push(boite);
     }
     parts.push(el("h3", {}, "Défis"));
+    if (complet && J.annulation && !p.gagnant) {
+      // Retour en arrière : seulement sa dernière action sur un défi ; 2e clic = rétablir.
+      const A = J.annulation, annule = A.etat === "annule";
+      parts.push(el("div", { class: "rangee" },
+        el("button", { class: "discret", onclick: () => this.o.agir("annuler", [coul]),
+          title: annule ? "Remet l'action que tu viens d'annuler" : "Erreur de clic ? Annule ta dernière action sur un défi" },
+          `${annule ? "↷ Rétablir" : "↶ Annuler"} : ${libelleAnnulation(A)}`)));
+    }
     if (complet) {
       parts.push(el("div", { class: "gris petit" }, J.relance
         ? `🎲 Relance utilisée : elle revient quand ton défi ${NOMS[J.relance]} est réussi, raté ou abandonné.`

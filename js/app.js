@@ -264,7 +264,7 @@ function agir(nom, args) {
 
 function executer(nom, args) {
   try {
-    ACTIONS[nom](E.partie, ...args);
+    E.partie.jouer(nom, ...args);
   } catch (e) {
     if (!(e instanceof Refus)) console.error(e);
     return e.message;
