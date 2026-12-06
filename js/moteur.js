@@ -127,7 +127,9 @@ export class Partie {
 
   _piocherTexte(c, genre, niveau) {
     const n = String(Math.max(1, Math.min(4, niveau)));
-    const source = [...(this.j[c].liste[genre]?.[n] || []), ...(this.generiques[genre]?.[n] || [])];
+    // "generiques": false dans la liste = seulement ses propres malus / aides (jeux où les génériques n'ont pas de sens)
+    const gen = this.j[c].liste.generiques === false ? [] : (this.generiques[genre]?.[n] || []);
+    const source = [...(this.j[c].liste[genre]?.[n] || []), ...gen];
     return this._piocher(c, `${genre}:${n}`, source) ?? `(${genre} de niveau ${n} : la liste n'en contient aucun)`;
   }
 

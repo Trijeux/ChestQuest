@@ -45,6 +45,7 @@ function vide() {
   return {
     format: FORMAT_LISTE, version: 1, nom: "", jeu: "", description: "",
     mise_en_place: [],
+    generiques: true,
     defis: { 0: [], 1: [], 2: [], 3: [], 4: [] },
     malus: { 1: [], 2: [], 3: [], 4: [] },
     aides: { 1: [], 2: [], 3: [], 4: [] },
@@ -56,6 +57,7 @@ function normaliser(data) {
   const l = vide();
   l.nom = data.nom || ""; l.jeu = data.jeu || ""; l.description = data.description || "";
   l.mise_en_place = [...(data.mise_en_place || [])];
+  l.generiques = data.generiques !== false;
   for (let n = 0; n < 5; n++) {
     l.defis[n] = (data.defis?.[n] || []).map((d) => ({
       titre: d.titre || "", description: d.description || "", conditions: [...(d.conditions || [])],
@@ -220,7 +222,11 @@ function ongletTextes(genre) {
       malus
         ? "Malus : contraintes EN JEU ajoutées au prochain défi de l'adversaire quand on mange une de ses pièces (ou quand on abandonne un défi). Le niveau correspond à la pièce mangée : plus elle est forte, plus le malus est dur."
         : "Aides : coups de pouce EN JEU pour le prochain défi, gagnés quand on mange une pièce (mode bonus). Le niveau correspond à la pièce mangée.",
-      el("div", { class: "petit" }, `Optionnel : le site ajoute aussi des ${malus ? "malus" : "aides"} génériques. Conseillé : ${CONSEIL_TEXTES} par niveau. Un par ligne.`)),
+      el("div", { class: "petit" }, `Conseillé : ${CONSEIL_TEXTES} par niveau. Un par ligne.`),
+      el("label", { class: "petit" },
+        el("input", { type: "checkbox", checked: L.generiques,
+          onchange: (e) => changer(() => { L.generiques = e.target.checked; dessiner(); }) }),
+        " Ajouter aussi les malus et aides génériques du site (quantités, carte, base, coffres…). Décoche pour les jeux où ils n'ont pas de sens (jeux à missions).")),
     NIVEAUX_TEXTES.map((n) => el("div", { class: "champ" },
       el("label", {}, `Niveau ${n} (on mange un(e) ${NOM_TEXTE_NIVEAU[n]}) — ${compteTextes(genre, n)}/${CONSEIL_TEXTES}`),
       el("textarea", { rows: 4, oninput: (e) => changer(() => (L[genre][n] = e.target.value.split("\n"))), onchange: () => dessiner() },

@@ -185,6 +185,17 @@ try {
   ok(charge.j.b.relance === null && charge.j.b.serie.n === 0, "ancienne sauvegarde chargée");
   charge.relancer("b", "pion"); jouer(charge, "b", "cavalier");
 
+  // "generiques": false : seulement les malus / aides de la liste
+  const propre = { ...L, generiques: false, malus: { 1: ["M1"], 2: ["M2"], 3: ["M3"], 4: ["M4"] }, aides: { 1: ["A1"], 2: ["A2"], 3: ["A3"], 4: ["A4"] } };
+  const pg = new Partie({ b: propre, n: L }, true, true, G);
+  for (let i = 0; i < 30; i++) {
+    ok(pg._piocherTexte("b", "malus", 2) === "M2", "sans génériques : malus de la liste seulement");
+    ok(pg._piocherTexte("b", "aides", 4) === "A4", "sans génériques : aides de la liste seulement");
+  }
+  const vus = new Set();
+  for (let i = 0; i < 60; i++) vus.add(pg._piocherTexte("n", "malus", 1));
+  ok(G.malus["1"].some((t) => vus.has(t)), "liste normale : génériques toujours ajoutés");
+
   log("TOUS LES TESTS OK");
 } catch (e) {
   log(String(e.stack || e));
